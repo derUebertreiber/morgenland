@@ -1,0 +1,25 @@
+{
+  "name": "morgenland",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Ein ruhiges Incremental-Spiel über den Wiederaufbau einer verlassenen Welt.",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --bind 127.0.0.1 --directory docs",
+    "test": "node --test tests/*.test.mjs",
+    "test:campaign": "node tests/campaign.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/derUebertreiber/morgenland.git"
+  },
+  "homepage": "https://deruebertreiber.github.io/morgenland/",
+  "devDependencies": {
+    "prettier": "3.10.0"
+  }
+}

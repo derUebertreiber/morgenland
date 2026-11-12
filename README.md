@@ -1,0 +1,70 @@
+# Morgenland
+
+Ein ruhiges Aufbauspiel im Browser. Aus einer verlassenen Pumpstation entsteht ein Versorgungsnetz: Wasser sammeln, Betriebe bauen, Rohstoffe verarbeiten und neue Gebiete erschließen.
+
+**[Jetzt spielen](https://deruebertreiber.github.io/morgenland/)**
+
+Keine Installation, keine Anmeldung. Der Spielstand wird lokal im Browser gespeichert.
+
+## Das Spiel
+
+- 24 Ressourcen und 46 Gebäudetypen mit mehrstufigen Produktionsketten
+- Sieben Regionen, 22 Forschungen und 14 Wiederaufbauprojekte
+- Zentrallager, einzelne Ressourcenlager und Sammelkäufe
+- Bis zu acht Stunden Offline-Fortschritt
+- Spielstände als Datei sichern und auf einem anderen Gerät laden
+
+Beginne mit Schrott und einem Taukollektor. Ein Sammelposten übernimmt anschließend die Schrottversorgung. Forschung und Wiederaufbauprojekte öffnen weitere Produktionsmöglichkeiten.
+
+Klicke auf eine Ressource, um ihre Hersteller, Verbraucher und Produktionskette zu sehen. Die Suche mit **Cmd+K** beziehungsweise **Ctrl+K** findet auch Gebäude, Forschung und Regionen.
+
+## Lokal spielen
+
+Das Spiel verwendet HTML, CSS und JavaScript-Module. Es hat keine Laufzeitabhängigkeiten und benötigt keinen Build-Schritt.
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory docs
+```
+
+Danach [localhost:4173](http://localhost:4173) öffnen. Ein HTTP-Server ist nötig; das direkte Öffnen der HTML-Datei reicht für JavaScript-Module nicht aus.
+
+## Entwickeln
+
+Für die Tests wird Node.js 22 oder neuer benötigt. Prettier ist ausschließlich ein Entwicklungswerkzeug für einheitliche Formatierung.
+
+```sh
+npm ci
+npm test
+npm run format:check
+npm run test:campaign
+```
+
+`npm run format` formatiert die Dateien. `npm run dev` startet denselben lokalen Python-Server wie oben.
+
+| Pfad                               | Aufgabe                                         |
+| ---------------------------------- | ----------------------------------------------- |
+| `docs/content.mjs`                 | Ressourcen, Gebäude, Forschung und Projekte     |
+| `docs/engine.mjs`                  | Simulation, Aktionen und Spielstandprüfung      |
+| `docs/app.mjs`                     | Ansichten, Bedienung und lokale Speicherung     |
+| `docs/format.mjs`                  | Zahlen und Zeitangaben                          |
+| `docs/world.mjs`, `docs/icons.mjs` | Verbindungsübersicht und Symbole                |
+| `docs/style.css`                   | Gestaltung und mobile Ansichten                 |
+| `tests/`                           | Regeltests und vollständiger Kampagnendurchlauf |
+
+Details zu Produktionsregeln und Speicherung stehen in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Veröffentlichung
+
+GitHub Pages veröffentlicht den Ordner `docs` aus dem Branch `main`. Änderungen werden nach dem Push automatisch übernommen. Der Ordner heißt wegen dieser GitHub-Pages-Konvention `docs`; er enthält die direkt ausführbaren Quelldateien des Spiels.
+
+## Spielstände
+
+Der Speicher ist an Browser und Website-Adresse gebunden. Vor einem Umzug von einer anderen Adresse unter **Spielstand → Spielstand sichern** exportieren und auf der neuen Seite über **Spielstand laden** importieren. Ein Wechsel der Adresse übernimmt den alten Stand nicht automatisch.
+
+Versionen 0.2 und 0.3 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
+
+## Tests und Grenzen
+
+Die Regeltests prüfen unter anderem Produktionsengpässe, volle Lager, Pausen, Kaufkosten, Offline-Berechnung und ältere Spielstände. Der Kampagnentest durchläuft alle 14 Projekte mit regulärer Produktion. Er belegt die Erreichbarkeit des Endes; er ersetzt keinen Langzeit-Spieltest durch Menschen.
+
+Die Spielidee ist von Incremental Games wie [Space Company](https://sparticle999.github.io/SpaceCompany/) inspiriert. Morgenland verwendet eine eigene Wiederaufbauwelt, eigene Regeln und eigene Grafiken.

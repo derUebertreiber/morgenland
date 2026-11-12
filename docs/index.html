@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f3ec" />
+    <meta
+      name="description"
+      content="Sieben Regionen, verflochtene Produktionsketten und eine Welt, die wieder aufblüht. Morgenland ist ein ruhiges Incremental-Aufbauspiel."
+    />
+    <title>Morgenland — Eine Welt wächst zusammen</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="brand" data-view="overview" aria-label="Morgenland Übersicht">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path
+            d="M14 25V13C4 13 4 6 4 3c7 0 10 4 10 10 0-7 5-9 10-9 0 8-3 12-10 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          /></svg
+        >morgenland
+      </button>
+      <nav class="navigation" aria-label="Hauptnavigation">
+        <button data-view="overview" class="selected">Übersicht</button
+        ><button data-view="production">Produktion <small id="building-count">0</small></button
+        ><button data-view="research">Forschung <small id="research-count">0/22</small></button
+        ><button data-view="world">Welt <small id="region-count">1/7</small></button
+        ><button data-view="journal">Tagebuch</button>
+      </nav>
+      <div class="header-right">
+        <button id="open-search" class="search-launch" aria-label="Alles durchsuchen">
+          <span>Suchen</span><kbd>⌘ K</kbd></button
+        ><button class="quiet" id="help" aria-label="Hilfe und Spielstand">Spielstand</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="resource-sidebar">
+        <div class="sidebar-heading">
+          <h2>Ressourcen</h2>
+          <small id="resource-count">3 / 24</small>
+        </div>
+        <label class="search resource-search"
+          ><input
+            id="resource-search"
+            type="search"
+            placeholder="Ressource suchen …"
+            aria-label="Ressourcen durchsuchen"
+        /></label>
+        <div id="resource-list"></div>
+        <div class="sidebar-footer">
+          <span id="save-state">Lokal gespeichert</span
+          ><small>Bis zu 8 Stunden Offline-Fortschritt</small>
+        </div>
+      </aside>
+      <main>
+        <div class="page-heading">
+          <div>
+            <h1 id="page-title">Dein Außenposten</h1>
+            <p id="page-subtitle">Versorgung aufbauen. Die nächste Region erreichen.</p>
+          </div>
+          <button id="mobile-resources" class="quiet">Ressourcen</button>
+        </div>
+        <details id="goal-drawer" class="goal-drawer">
+          <summary id="goal-summary"></summary>
+          <div id="active-project"></div>
+        </details>
+        <div id="pinned" class="pinned"></div>
+        <div id="production-toolbar" class="toolbar" hidden>
+          <label class="search"
+            ><input
+              id="building-search"
+              type="search"
+              placeholder="Gebäude suchen …"
+              aria-label="Gebäude durchsuchen" /></label
+          ><select id="group-filter" aria-label="Produktionszweig">
+            <option value="all">Alle Produktionszweige</option></select
+          ><select id="region-filter" aria-label="Region">
+            <option value="all">Alle Regionen</option></select
+          ><label class="check"><input type="checkbox" id="owned-filter" /> Nur gebaut</label
+          ><label class="check"
+            ><input type="checkbox" id="locked-filter" /> Gesperrte zeigen</label
+          >
+        </div>
+        <div id="quantity-toolbar" class="quantity-toolbar" hidden>
+          <span>Kaufmenge</span>
+          <div id="quantity-options" role="group" aria-label="Kaufmenge">
+            <button data-quantity="1" class="selected">1</button><button data-quantity="5">5</button
+            ><button data-quantity="10">10</button><button data-quantity="max">Max.</button>
+          </div>
+          <small>Werte pro Gebäude und Sekunde</small>
+        </div>
+        <div id="research-toolbar" class="research-toolbar" hidden>
+          <button data-research-filter="next" class="selected">Nächste Schritte</button
+          ><button data-research-filter="all">Alle Technologien</button
+          ><button data-research-filter="done">Erforscht</button>
+        </div>
+        <div id="content"></div>
+        <footer>
+          <span>Morgenland 0.3.1</span>
+          <div class="footer-links">
+            <a
+              href="https://github.com/derUebertreiber/morgenland"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Quellcode auf GitHub</a
+            ><button class="text-button" data-help="true">Hilfe & Spielstand</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="settings">
+      <form method="dialog"><button class="close" aria-label="Schließen">Schließen</button></form>
+      <h2>Spielstand & Hilfe</h2>
+      <p>
+        Dein Fortschritt bleibt in diesem Browser. Exportiere ihn, um auf einem anderen Gerät oder
+        in einem anderen Browser weiterzuspielen. Alte Spielstände aus Version 0.1 werden
+        automatisch übernommen.
+      </p>
+      <div class="settings-actions">
+        <button id="export" class="primary">Spielstand sichern</button
+        ><label class="file-button"
+          >Spielstand laden<input id="import" type="file" accept=".json,application/json"
+        /></label>
+      </div>
+      <div id="save-message" role="status"></div>
+      <h3>Der nächste sinnvolle Schritt</h3>
+      <p>
+        Beginne mit Schrott, Taukollektor und Sammelposten. Erforsche Solarenergie und
+        Pflanzenkunde. Wiederaufbauprojekte öffnen neue Regionen und Rohstoffe. Klicke links auf
+        eine Ressource, um ihre Produktionskette zu sehen.
+      </p>
+      <h3>Produktion verstehen</h3>
+      <p>
+        Grüne Zahlen zeigen den tatsächlichen Nettofluss. In den Ressourcendetails siehst du auch
+        den Bedarf bei voller Auslastung. Fehlende Eingaben drosseln Gebäude; volle Lager stoppen
+        sie. Mehrere Verbraucher teilen knappe Vorräte anteilig. Die Ausgabe eines Gebäudes steht im
+        nächsten Sekundentakt bereit.
+      </p>
+      <h3>Lager & größere Käufe</h3>
+      <p>
+        Das Zentrallager erweitert alle Vorräte um 70 %. Einzelne Ressourcenlager lassen sich
+        verdoppeln. In der Produktion kannst du 1, 5, 10 oder maximal 100 Gebäude gleichzeitig
+        kaufen. „Max.“ kauft nur so viele, wie du bezahlen kannst.
+      </p>
+      <h3>Offline-Fortschritt</h3>
+      <p>
+        Bis zu acht Stunden werden mit denselben Produktionsregeln nachberechnet. Volle Lager und
+        Engpässe gelten auch offline. Verwende möglichst nur einen Spieltab gleichzeitig.
+      </p>
+      <div class="settings-bottom">
+        <span id="playtime"></span><button id="reset" class="danger">Neu anfangen …</button>
+      </div>
+    </dialog>
+    <dialog id="command-dialog" class="command-dialog" aria-label="Alles durchsuchen">
+      <div class="command-input">
+        <input
+          id="command-input"
+          type="search"
+          placeholder="Was suchst du?"
+          aria-label="Ressourcen, Gebäude und Forschung suchen"
+          autocomplete="off"
+        /><button id="close-search" class="quiet">Schließen</button>
+      </div>
+      <div id="command-results"></div>
+      <div class="command-help">
+        Ressourcen, Gebäude, Forschung und Regionen <span>↑ ↓ auswählen · Enter öffnen</span>
+      </div>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
