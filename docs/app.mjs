@@ -1,4 +1,13 @@
 import {
+  TUTORIAL_KEY,
+  initialTutorialMode,
+  tutorialSteps,
+  nextStep as suggestNextStep,
+  buildingStatus,
+  preferredProducer,
+  resourceMessage,
+} from './guidance.mjs';
+import {
   formatNumber,
   formatCompact,
   formatDecimal,
@@ -41,6 +50,9 @@ const $ = (s) => document.querySelector(s),
 let state = fresh(),
   view = 'overview',
   selectedResource = 'water',
+  selectedBuilding = 'collector',
+  selectedTechnology = null,
+  hadSavedGame = false,
   quantity = 1,
   researchFilter = 'next',
   toastTimer,
@@ -83,6 +95,7 @@ try {
   const current = localStorage.getItem(SAVE_KEY),
     legacy = current ? null : localStorage.getItem(LEGACY_KEY),
     raw = current || legacy;
+  hadSavedGame = !!raw;
   if (raw) {
     state = parseSave(raw);
     const seconds = (Date.now() - state.savedAt) / 1000;
@@ -112,6 +125,40 @@ try {
     );
     $('#settings').showModal();
   }, 500);
+}
+let tutorialMode;
+try {
+  tutorialMode = initialTutorialMode(localStorage.getItem(TUTORIAL_KEY), hadSavedGame);
+  if (tutorialMode === 'offer') localStorage.setItem(TUTORIAL_KEY, 'offer');
+} catch {
+  tutorialMode = initialTutorialMode(null, hadSavedGame);
+}
+function setTutorialMode(mode) {
+  tutorialMode = mode;
+  try {
+    localStorage.setItem(TUTORIAL_KEY, mode);
+  } catch {
+    toast('Die Einstellung der Einstiegshilfe gilt nur für diese Sitzung.');
+  }
+}
+function renderTutorial() {
+  const host = $('#tutorial');
+  host.hidden = !['offer', 'active'].includes(tutorialMode);
+  if (host.hidden) return;
+  let html;
+  if (tutorialMode === 'offer') {
+    html = `<div class="tutorial-heading"><h2>Neu hier?</h2><span>Optionale Einstiegshilfe</span></div><p>Baue deine erste Versorgungskette auf. Fünf kurze Schritte begleiten dich beim Spielen.</p><div class="tutorial-actions"><button class="primary" data-action="tutorial-start">Mit Starthilfe spielen</button><button class="text-button" data-action="tutorial-skip">Selbst entdecken</button></div>`;
+  } else {
+    const steps = tutorialSteps(state, report),
+      index = steps.findIndex((step) => !step.done),
+      current = steps[index];
+    html = `<div class="tutorial-heading"><h2>${current ? current.title : 'Deine erste Versorgungskette steht'}</h2><span role="status">${current ? `Schritt ${index + 1} von ${steps.length}` : 'Alle fünf Schritte erledigt'}</span></div><p>${current ? current.text : 'Du kannst sammeln, bauen, forschen und Projekte abschließen. Bei Engpässen zeigen dir die Produktionsketten, wo Nachschub fehlt.'}</p><div class="tutorial-actions">${current ? `<button class="primary" data-action="${current.action}" data-id="${current.id}">${current.label}</button><button class="text-button" data-action="tutorial-skip">Starthilfe beenden</button>` : '<button class="primary" data-action="tutorial-done">Weiter aufbauen</button>'}</div><details data-disclosure="tutorial-steps"><summary>Alle fünf Schritte ansehen</summary><ol>${steps.map((step) => `<li><strong>${step.title}${step.done ? ' · Erledigt' : ''}</strong><p>${step.text}</p><button class="text-button" data-action="${step.action}" data-id="${step.id}">${step.label}</button></li>`).join('')}</ol></details>`;
+  }
+  // Production ticks must not replace a focused tutorial button or reopen disclosures.
+  if (host.dataset.rendered !== html) {
+    host.innerHTML = html;
+    host.dataset.rendered = html;
+  }
 }
 function costHTML(c) {
   return Object.entries(c)
@@ -150,26 +197,27 @@ function flowHTML(b) {
 function renderBuilding(b) {
   const locked = !unlocked(state, b),
     owned = state.b[b.id] || 0,
-    n = quantity === 'max' ? Math.max(1, maxAffordable(state, b)) : quantity,
+    n =
+      view === 'overview'
+        ? 1
+        : quantity === 'max'
+          ? Math.max(1, maxAffordable(state, b))
+          : quantity,
     c = costs(state, b, n),
     st = report.status[b.id],
     paused = state.paused.includes(b.id);
-  const status = owned
-    ? paused
-      ? 'Pausiert'
-      : st?.reason === 'full'
-        ? 'Lager voll'
-        : st?.reason === 'input'
-          ? `${resources[st.resource].name} fehlt · ${Math.round(st.efficiency * 100)} %`
-          : `Läuft · ${Math.round((st?.efficiency ?? 1) * 100)} %`
-    : 'Noch nicht gebaut';
-  return /* HTML */ `<article class="building ${locked ? 'locked' : ''}">
+  const status = buildingStatus(state, b, report).text;
+  return /* HTML */ `<article
+    class="building ${locked ? 'locked' : ''}"
+    data-building="${b.id}"
+    tabindex="-1"
+  >
     <div class="building-main">
       <div class="building-heading">
         <h3>${b.name}</h3>
         <span class="building-count">${owned} gebaut</span>
       </div>
-      ${flowHTML(b)}
+      <span class="production-label">Pro Gebäude und Sekunde</span>${flowHTML(b)}
       <div class="building-status ${st?.reason === 'input' ? 'warning' : ''}">
         <span>${status}</span
         >${owned ? `<button class="pause" data-action="toggle" data-id="${b.id}" aria-label="${b.name} ${paused ? 'fortsetzen' : 'pausieren'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Fortsetzen' : 'Pause'}</button>` : ''}
@@ -180,7 +228,7 @@ function renderBuilding(b) {
       </div>
     </div>
     <div class="buy-area">
-      ${locked ? `<div class="lock-reason">${icon('lock')} ${lockReason(b)}</div><button class="text-button" data-action="${!regionOpen(state, b.region) ? 'region' : 'technology'}" data-id="${!regionOpen(state, b.region) ? b.region : b.tech}">Voraussetzung ansehen</button>` : `<div class="cost-list" aria-label="Baukosten">${costHTML(c)}</div><button class="buy-button" data-action="build" data-id="${b.id}" ${canPay(state, c) && owned + n <= 500 ? '' : 'disabled'}>${icon('plus')}${n} bauen</button>`}
+      ${locked ? `<div class="lock-reason">${icon('lock')} ${lockReason(b)}</div><button class="text-button" data-action="${!regionOpen(state, b.region) ? 'region' : 'technology'}" data-id="${!regionOpen(state, b.region) ? b.region : b.tech}">Voraussetzung ansehen</button>` : `<div class="build-cost"><span class="production-label">Einmalige Baukosten · ${n} Gebäude</span><div class="cost-list" aria-label="Baukosten">${costHTML(c)}</div></div><button class="buy-button" data-action="build" data-id="${b.id}" data-count="${n}" ${canPay(state, c) && owned + n <= 500 ? '' : 'disabled'}>${icon('plus')}${n} bauen</button>`}
     </div>
   </article>`;
 }
@@ -197,74 +245,7 @@ function gatherHTML() {
   </div>`;
 }
 function nextStep() {
-  if (!state.b.collector)
-    return {
-      title: 'Baue deinen ersten Taukollektor',
-      text: 'Sammle 15 Schrott. Dein erster Taukollektor bringt anschließend automatisch Wasser.',
-      action: 'resource',
-      id: 'water',
-      label: 'Wasserproduktion ansehen',
-    };
-  if (!state.b.scavenger)
-    return {
-      title: 'Schrott automatisch sammeln',
-      text: 'Ein Sammelposten gewinnt Schrott für neue Gebäude. Du brauchst 20 Schrott und 10 Wasser.',
-      action: 'resource',
-      id: 'scrap',
-      label: 'Sammelposten bauen',
-    };
-  const p = projects[state.stage];
-  if (!p)
-    return {
-      title: 'Eine Welt ist zurück.',
-      text: 'Alle sieben Regionen leben. Du kannst dein Versorgungsnetz weiter ausbauen und optimieren.',
-      action: 'view',
-      id: 'world',
-      label: 'Deine Welt ansehen',
-    };
-  const needed = research.find((t) => t.id === p.requires);
-  const missingTech = (id) => {
-    const t = research.find((t) => t.id === id);
-    const pre = t.requires.find((k) => !state.tech.includes(k));
-    return pre ? missingTech(pre) : t;
-  };
-  if (!state.tech.includes(p.requires)) {
-    const t = missingTech(p.requires);
-    return {
-      title: t.name,
-      text: t.desc,
-      action: 'technology',
-      id: t.id,
-      label: 'Forschung ansehen',
-    };
-  }
-  const wait = eta(state, p.cost);
-  if (wait.kind === 'storage')
-    return {
-      title: 'Dein Lager braucht mehr Platz',
-      text: `Für „${p.name}“ reicht dein ${resources[wait.resource].name}-Lager noch nicht. Erweitere es oder baue das Zentrallager aus.`,
-      action: 'resource',
-      id: wait.resource,
-      label: 'Lager erweitern',
-    };
-  if (wait.kind === 'production')
-    return {
-      title: 'Sorge für Nachschub',
-      text: `Für „${p.name}“ fehlt ${resources[wait.resource].name}. Baue die passende Produktionskette auf oder behebe ihren Engpass.`,
-      action: 'resource',
-      id: wait.resource,
-      label: resources[wait.resource].name + ' ansehen',
-    };
-  return {
-    title: p.name,
-    text:
-      wait.kind === 'ready'
-        ? 'Alle Vorräte sind bereit. Du kannst dein nächstes Wiederaufbauprojekt abschließen.'
-        : 'Deine Produktion arbeitet am nächsten Projekt. Die fehlenden Vorräte siehst du im Projekt oben.',
-    action: 'goal',
-    id: '',
-    label: 'Projekt ansehen',
-  };
+  return suggestNextStep(state, report);
 }
 function worldCard() {
   return /* HTML */ `<section class="world-card">
@@ -285,7 +266,7 @@ function overview() {
       ? owned.slice(0, 5)
       : buildings.filter((b) => unlocked(state, b)).slice(0, 3),
     shortages = Object.keys(resources).filter((k) => planned.net[k] < -0.005);
-  return /* HTML */ `<section class="next-step">
+  return /* HTML */ `<section class="next-step" ${tutorialMode === 'active' ? 'hidden' : ''}>
       <div>
         ${icon('leaf')}
         <div>
@@ -389,6 +370,14 @@ function productionView() {
     </div>
     <section class="panel wide-panel">${warehouseHTML()}</section>`;
 }
+function buildingView() {
+  const building = buildings.find((b) => b.id === selectedBuilding);
+  const missingManual = Object.entries(costs(state, building)).filter(
+    ([key, amount]) =>
+      ['water', 'scrap', 'seed', 'wood'].includes(key) && unlocked(state, resources[key]),
+  );
+  return `<div class="building-list">${renderBuilding(building)}</div>${missingManual.length ? `<section class="gather-needed"><h2>Baumaterial sammeln</h2><p>Die Zahlen neben „bauen“ sind einmalige Kosten. Du kannst Vorräte sammeln oder auf deine Produzenten warten.</p><div class="gather-actions">${missingManual.map(([key]) => `<button class="gather-button" data-action="gather" data-id="${key}">${icon(key)}${resources[key].name} sammeln <span>+${key === 'seed' ? 1 : 3}</span></button>`).join('')}</div></section>` : ''}<details class="disclosure-section" data-disclosure="building-chain-${building.id}"><summary>Versorgungskette verstehen</summary><p>Ein- und Ausgaben gelten pro Gebäude und Sekunde. Alle gebauten Betriebe teilen sich deine Vorräte.</p>${chainHTML(Object.keys(building.out)[0])}</details><button class="text-button" data-action="resource" data-id="${Object.keys(building.out)[0]}">Vorrat und Bilanz ansehen</button>`;
+}
 function renderTechnology(t) {
   const done = state.tech.includes(t.id),
     ready = researchReady(state, t),
@@ -398,7 +387,7 @@ function renderTechnology(t) {
       <h3>${t.name}</h3>
       <p>${t.desc}</p>
       <span class="research-location">${regions[t.region].name}</span
-      >${!done && !ready ? `<div class="lock-reason">${!regionOpen(state, t.region) ? regions[t.region].name + ' erschließen.' : 'Vorher: ' + missing.map((id) => research.find((t) => t.id === id).name).join(' · ')}</div>` : ''}
+      >${!done && !ready ? `<div class="lock-reason">${!regionOpen(state, t.region) ? regions[t.region].name + ' erschließen.' : 'Vorher: ' + missing.map((id) => `<button class="text-button" data-action="technology" data-id="${id}">${research.find((t) => t.id === id).name}</button>`).join(' · ')}</div>` : ''}
     </div>
     <div class="research-action">
       ${done ? `<span class="done">${icon('check')} Erforscht</span>` : `<div class="cost-list">${costHTML(t.cost)}</div><button class="buy-button" data-action="research" data-id="${t.id}" ${ready && canPay(state, t.cost) ? '' : 'disabled'}>Erforschen</button>`}
@@ -407,20 +396,23 @@ function renderTechnology(t) {
 }
 
 function researchView() {
-  const list = research.filter(
-    (t) =>
-      researchFilter === 'all' ||
-      (researchFilter === 'done'
-        ? state.tech.includes(t.id)
-        : regionOpen(state, t.region) && !state.tech.includes(t.id)),
+  const list = research.filter((t) =>
+    selectedTechnology
+      ? t.id === selectedTechnology
+      : researchFilter === 'all' ||
+        (researchFilter === 'done' ? state.tech.includes(t.id) : researchReady(state, t)),
   );
   return /* HTML */ `<div class="section-title" style="margin-top:0">
-      <h2>${researchFilter === 'done' ? 'Wissen, das bleibt.' : 'Neue Möglichkeiten.'}</h2>
+      <h2>
+        ${selectedTechnology ? 'Ausgewählte Forschung' : researchFilter === 'done' ? 'Erforschtes Wissen' : 'Verfügbare Forschung'}
+      </h2>
       <span>${state.tech.length} / ${research.length} erforscht</span>
     </div>
+    ${selectedTechnology ? '<button class="text-button" data-action="research-list">Alle verfügbaren Forschungen ansehen</button>' : ''}
     <div class="research-list">
       ${list.length ? list.map(renderTechnology).join('') : '<div class="empty">Hier gibt es gerade keine Forschung. Neue Regionen eröffnen weitere Möglichkeiten.</div>'}
-    </div>`;
+    </div>
+    ${selectedTechnology ? '<p class="balance-note">Vorräte fehlen? Klicke auf eine Kostenangabe, um ihre Herstellung oder Sammelaktion zu öffnen. Forschungskosten zahlst du einmalig.</p>' : ''}`;
 }
 function renderRegion(r, i) {
   const open = regionOpen(state, i),
@@ -449,8 +441,7 @@ function chainHTML(k, depth = 0, seen = new Set()) {
   if (depth > 5 || seen.has(k)) return '';
   const next = seen;
   next.add(k);
-  const producers = buildings.filter((b) => b.out[k]),
-    preferred = producers.find((b) => unlocked(state, b)) || producers[0];
+  const preferred = preferredProducer(state, k, report);
   if (!preferred) return '';
   const inputs = Object.keys(preferred.input);
   return `${inputs
@@ -458,14 +449,16 @@ function chainHTML(k, depth = 0, seen = new Set()) {
     .filter(Boolean)
     .join(
       '',
-    )}<div class="chain-row"><small>${preferred.name} · ${regions[preferred.region].short}</small><div class="chain">${inputs.length ? inputs.map((input) => resourceButton(input, undefined, 'chain-node')).join('<span class="chain-arrow">+</span>') : '<span class="muted">Natürliche Quelle</span>'}<span class="chain-arrow">→</span>${resourceButton(k, undefined, 'chain-node')}</div></div>`;
+    )}<div class="chain-row"><div class="chain-heading"><button class="text-button" data-action="building" data-id="${preferred.id}">${preferred.name}</button><span>${!unlocked(state, preferred) && !state.b[preferred.id] ? lockReason(preferred) : buildingStatus(state, preferred, report).text}</span></div><div class="chain">${inputs.length ? inputs.map((input) => resourceButton(input, preferred.input[input], 'chain-node')).join('<span class="chain-arrow">+</span>') : '<span class="muted">Natürliche Quelle</span>'}<span class="chain-arrow">→</span>${resourceButton(k, preferred.out[k] * multiplier(state, preferred), 'chain-node')}<small>pro Gebäude / Sekunde</small></div></div>`;
 }
 function resourceView() {
   const k = selectedResource,
     r = resources[k],
     cap = capacity(state, k),
     producers = buildings.filter((b) => b.out[k]),
-    consumers = buildings.filter((b) => b.input[k]),
+    availableProducers = producers.filter((b) => unlocked(state, b) || state.b[b.id]),
+    laterProducers = producers.filter((b) => !unlocked(state, b) && !state.b[b.id]),
+    consumers = buildings.filter((b) => b.input[k] && (unlocked(state, b) || state.b[b.id])),
     pinned = state.pins.includes(k);
   return /* HTML */ `<section class="resource-summary">
       <div class="resource-detail-head">
@@ -500,20 +493,26 @@ function resourceView() {
         </div>
       </dl>
       <p class="balance-note">
-        ${unlocked(state, r) ? (report.net[k] > 0 ? 'Bei aktuellem Nettofluss in etwa ' + formatDuration((cap - state.r[k]) / report.net[k]) + ' voll.' : report.net[k] < 0 ? 'Bei aktuellem Nettofluss in etwa ' + formatDuration(state.r[k] / -report.net[k]) + ' aufgebraucht.' : 'Der Vorrat bleibt aktuell stabil.') : lockReason(r)}
+        ${unlocked(state, r) ? resourceMessage(state, k, report, planned) || (report.net[k] > 0 ? 'Bei aktuellem Nettofluss in etwa ' + formatDuration((cap - state.r[k]) / report.net[k]) + ' voll.' : report.net[k] < 0 ? 'Bei aktuellem Nettofluss in etwa ' + formatDuration(state.r[k] / -report.net[k]) + ' aufgebraucht.' : 'Erzeugung und Verbrauch sind aktuell ausgeglichen.') : lockReason(r)}
         Volllast zeigt den Bedarf, wenn alle gebauten Betriebe arbeiten.
       </p>
     </section>
     ${['water', 'scrap', 'seed', 'wood'].includes(k) && unlocked(state, r) ? `<button class="gather-button single-gather" data-action="gather" data-id="${k}">${icon(k)}${r.name} sammeln <span>+${k === 'seed' ? 1 : 3}</span></button>` : ''}
     <div class="section-title">
       <h2>Herstellen</h2>
-      <span>${producers.length} ${producers.length === 1 ? 'Möglichkeit' : 'Möglichkeiten'}</span>
+      <span>${availableProducers.length} jetzt verfügbar</span>
     </div>
-    <div class="building-list">${producers.map(renderBuilding).join('')}</div>
-    ${consumers.length ? `<details class="disclosure-section" data-disclosure="consumers-${k}"><summary>Wird hier verbraucht <span>${consumers.length} Gebäudetypen</span></summary><div class="building-list">${consumers.map(renderBuilding).join('')}</div></details>` : ''}
+    <div class="building-list">
+      ${availableProducers.length ? availableProducers.map(renderBuilding).join('') : '<p>Die Herstellung muss noch freigeschaltet werden. Öffne die späteren Möglichkeiten für die Voraussetzung.</p>'}
+    </div>
+    ${laterProducers.length ? `<details class="disclosure-section" data-disclosure="later-${k}"><summary>Spätere Möglichkeiten <span>${laterProducers.length} noch gesperrt</span></summary>${laterProducers.map(renderBuilding).join('')}</details>` : ''}
+    ${consumers.length ? `<details class="disclosure-section" data-disclosure="consumers-${k}"><summary>Wird hier verbraucht <span>${consumers.length} ${consumers.length === 1 ? 'Gebäudetyp' : 'Gebäudetypen'}</span></summary><div class="building-list">${consumers.map(renderBuilding).join('')}</div></details>` : ''}
     <details class="disclosure-section" data-disclosure="chain-${k}">
       <summary>Produktionskette ansehen <span>Woher kommen die Zutaten?</span></summary>
-      <p>Ein möglicher Produktionsweg. Klicke auf eine Zutat, um ihre Herstellung zu sehen.</p>
+      <p>
+        Ein möglicher Produktionsweg mit deinem aktuellen Betriebszustand. Klicke auf ein Gebäude,
+        um es zu bauen oder fortzusetzen, oder auf eine Zutat für ihren Vorrat.
+      </p>
       ${chainHTML(k)}
     </details>
     <section class="storage-section">
@@ -621,27 +620,32 @@ function render() {
   try {
     report = productionReport(state);
     planned = plannedRates(state);
-    const disclosures = all('#content details[open][data-disclosure]').map(
-      (e) => e.dataset.disclosure,
-    );
+    const disclosures = all('details[open][data-disclosure]').map((e) => e.dataset.disclosure);
     const focus = document.activeElement,
+      buildingFocus = focus?.dataset.building,
       disclosureFocus =
         focus?.tagName === 'SUMMARY' ? focus.parentElement.dataset.disclosure : null,
       viewFocus = focus?.dataset.view,
       marker = focus?.dataset.action
         ? { action: focus.dataset.action, id: focus.dataset.id }
         : null,
-      where = focus?.closest('#content')
-        ? '#content'
-        : focus?.closest('#resource-list')
-          ? '#resource-list'
-          : focus?.closest('#active-project')
-            ? '#active-project'
-            : focus?.closest('#pinned')
-              ? '#pinned'
-              : null;
+      where = focus?.closest('#tutorial')
+        ? '#tutorial'
+        : focus?.closest('#content')
+          ? '#content'
+          : focus?.closest('#resource-list')
+            ? '#resource-list'
+            : focus?.closest('#active-project')
+              ? '#active-project'
+              : focus?.closest('#pinned')
+                ? '#pinned'
+                : null;
     const titles = {
       overview: ['Dein Außenposten', 'Hier siehst du, was läuft und was als Nächstes ansteht.'],
+      building: [
+        buildings.find((b) => b.id === selectedBuilding).name,
+        'Bauen und die laufende Versorgung verstehen.',
+      ],
       production: ['Produktion', 'Gebäude bauen, Nachschub planen und Engpässe beheben.'],
       research: ['Forschung', 'Neue Möglichkeiten für deinen Wiederaufbau.'],
       world: ['Deine Welt', 'Sieben Regionen, die nach und nach wieder aufleben.'],
@@ -653,32 +657,41 @@ function render() {
     all('.navigation [data-view]').forEach((b) =>
       b.classList.toggle(
         'selected',
-        b.dataset.view === view || (view === 'resource' && b.dataset.view === 'production'),
+        b.dataset.view === view ||
+          (['resource', 'building'].includes(view) && b.dataset.view === 'production'),
       ),
     );
     $('#building-count').textContent = Object.values(state.b).reduce((a, b) => a + b, 0);
     $('#research-count').textContent = state.tech.length + '/' + research.length;
     $('#region-count').textContent = regions.filter((r, i) => regionOpen(state, i)).length + '/7';
     $('#production-toolbar').hidden = view !== 'production';
-    $('#quantity-toolbar').hidden = !['production', 'resource'].includes(view);
+    $('#quantity-toolbar').hidden = !['production', 'resource', 'building'].includes(view);
     $('#research-toolbar').hidden = view !== 'research';
-    $('#pinned').hidden = view === 'resource';
+    all('[data-research-filter]').forEach((b) =>
+      b.classList.toggle(
+        'selected',
+        !selectedTechnology && b.dataset.researchFilter === researchFilter,
+      ),
+    );
+    $('#pinned').hidden = ['resource', 'building'].includes(view);
+    renderTutorial();
     renderResources();
     renderProject();
     $('#content').innerHTML = {
       overview,
       production: productionView,
+      building: buildingView,
       research: researchView,
       world: worldView,
       resource: resourceView,
       journal: journalView,
     }[view]();
-    all('#content details[data-disclosure]').forEach((e) => {
+    all('details[data-disclosure]').forEach((e) => {
       e.open = disclosures.includes(e.dataset.disclosure);
     });
     $('#playtime').textContent = 'Aktive Weltzeit: ' + formatDuration(state.elapsed);
     if (disclosureFocus) {
-      all('#content details[data-disclosure]')
+      all('details[data-disclosure]')
         .find((e) => e.dataset.disclosure === disclosureFocus)
         ?.querySelector('summary')
         ?.focus({ preventScroll: true });
@@ -692,6 +705,11 @@ function render() {
         (e) => e.dataset.action === marker.action && e.dataset.id === marker.id,
       );
       if (same && !same.disabled) same.focus({ preventScroll: true });
+    }
+    if (buildingFocus) {
+      all('[data-building]')
+        .find((e) => e.dataset.building === buildingFocus)
+        ?.focus({ preventScroll: true });
     }
   } finally {
     isRendering = false;
@@ -711,17 +729,25 @@ function route(action, id) {
     return true;
   }
   if (action === 'building') {
-    filters.search = buildings.find((b) => b.id === id).name.toLowerCase();
-    filters.group = 'all';
-    filters.region = 'all';
-    filters.owned = false;
-    filters.locked = true;
-    $('#building-search').value = filters.search;
-    $('#group-filter').value = 'all';
-    $('#region-filter').value = 'all';
-    $('#owned-filter').checked = false;
-    $('#locked-filter').checked = true;
-    changeView('production');
+    selectedBuilding = id;
+    quantity = 1;
+    all('[data-quantity]').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.quantity === '1'),
+    );
+    changeView('building');
+    $('.layout').classList.remove('resources-open');
+    const target = $('#content .building');
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    target.focus({ preventScroll: true });
+    return true;
+  }
+  if (action === 'research-list') {
+    selectedTechnology = null;
+    researchFilter = 'next';
+    all('[data-research-filter]').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.researchFilter === 'next'),
+    );
+    changeView('research');
     scrollContent();
     return true;
   }
@@ -758,10 +784,8 @@ function route(action, id) {
     return true;
   }
   if (action === 'technology') {
-    researchFilter = 'all';
-    all('[data-research-filter]').forEach((b) =>
-      b.classList.toggle('selected', b.dataset.researchFilter === 'all'),
-    );
+    selectedTechnology = id;
+    all('[data-research-filter]').forEach((b) => b.classList.toggle('selected', false));
     changeView('research');
     $('#tech-' + id)?.scrollIntoView({ block: 'center', behavior: 'instant' });
     return true;
@@ -820,6 +844,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (target.dataset.view) {
+    if (target.dataset.view === 'research') selectedTechnology = null;
     changeView(target.dataset.view);
     return;
   }
@@ -830,6 +855,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (target.dataset.researchFilter) {
+    selectedTechnology = null;
     researchFilter = target.dataset.researchFilter;
     all('[data-research-filter]').forEach((b) => b.classList.toggle('selected', b === target));
     render();
@@ -838,19 +864,38 @@ document.addEventListener('click', (e) => {
   const action = target.dataset.action,
     id = target.dataset.id;
   if (!action) return;
+  if (action.startsWith('tutorial-')) {
+    setTutorialMode(
+      action === 'tutorial-start' ? 'active' : action === 'tutorial-done' ? 'completed' : 'skipped',
+    );
+    if ($('#settings').open) $('#settings').close();
+    render();
+    if (tutorialMode === 'active') $('#tutorial').scrollIntoView({ block: 'start' });
+    else {
+      $('#page-title').setAttribute('tabindex', '-1');
+      $('#page-title').focus({ preventScroll: true });
+    }
+    return;
+  }
   if (route(action, id)) {
     if ($('#command-dialog').open) $('#command-dialog').close();
     return;
   }
   syncClock();
   const previous = state.stage;
-  if (act(state, action, id, quantity)) {
+  if (
+    act(state, action, id, action === 'build' ? Number(target.dataset.count) || quantity : quantity)
+  ) {
     if (action === 'restore') toast(projects[previous].reward);
     else if (action === 'research') toast('Erforscht: ' + research.find((t) => t.id === id).name);
     else if (action === 'storage')
       toast(id ? resources[id].name + '-Lager verdoppelt.' : 'Alle Lager um 70 % erweitert.');
     render();
     save();
+    if (tutorialMode === 'active' && ['build', 'research', 'restore'].includes(action)) {
+      $('#tutorial').scrollIntoView({ block: 'start', behavior: 'instant' });
+      $('#tutorial .primary')?.focus({ preventScroll: true });
+    }
   }
 });
 document.addEventListener('keydown', (e) => {
@@ -965,6 +1010,8 @@ const searchCatalog = [
     action: 'technology',
     name: t.name,
     type: 'Forschung',
+    searchText:
+      t.desc + (t.id === 'power' ? ' Solarenergie' : t.id === 'ecology' ? ' Pflanzenkunde' : ''),
     hint: () => (state.tech.includes(t.id) ? 'Bereits erforscht' : regions[t.region].name),
     icon: 'knowledge',
   })),
@@ -982,7 +1029,7 @@ function renderSearch() {
   const results = searchCatalog
     .filter((item) =>
       query
-        ? item.name.toLowerCase().includes(query)
+        ? (item.name + ' ' + (item.searchText || '')).toLowerCase().includes(query)
         : item.action === 'resource' && state.pins.includes(item.id),
     )
     .slice(0, 12);

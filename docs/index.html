@@ -35,7 +35,9 @@
       <div class="header-right">
         <button id="open-search" class="search-launch" aria-label="Alles durchsuchen">
           <span>Suchen</span><kbd>⌘ K</kbd></button
-        ><button class="quiet" id="help" aria-label="Hilfe und Spielstand">Spielstand</button>
+        ><button class="quiet" id="help" aria-label="Hilfe und Spielstand">
+          Hilfe & Spielstand
+        </button>
       </div>
     </header>
     <div class="layout">
@@ -65,6 +67,12 @@
           </div>
           <button id="mobile-resources" class="quiet">Ressourcen</button>
         </div>
+        <section
+          id="tutorial"
+          class="tutorial"
+          aria-label="Optionale Einstiegshilfe"
+          hidden
+        ></section>
         <details id="goal-drawer" class="goal-drawer">
           <summary id="goal-summary"></summary>
           <div id="active-project"></div>
@@ -101,7 +109,7 @@
         </div>
         <div id="content"></div>
         <footer>
-          <span>Morgenland 0.3.1</span>
+          <span>Morgenland 0.4.0</span>
           <div class="footer-links">
             <a
               href="https://github.com/derUebertreiber/morgenland"
@@ -129,11 +137,17 @@
         /></label>
       </div>
       <div id="save-message" role="status"></div>
+      <h3>Einstiegshilfe</h3>
+      <p>
+        Fünf Schritte begleiten dich bis zur ersten Nahrungskette. Bereits Erreichtes wird erkannt.
+        Du kannst die Hilfe jederzeit beenden und hier wieder öffnen.
+      </p>
+      <button class="primary" data-action="tutorial-start">Einstiegshilfe öffnen</button>
       <h3>Der nächste sinnvolle Schritt</h3>
       <p>
-        Beginne mit Schrott, Taukollektor und Sammelposten. Erforsche Solarenergie und
-        Pflanzenkunde. Wiederaufbauprojekte öffnen neue Regionen und Rohstoffe. Klicke links auf
-        eine Ressource, um ihre Produktionskette zu sehen.
+        Beginne mit Schrott, Taukollektor und Sammelposten. Erforsche „Die Kraft der Sonne“, baue
+        ein Solardach und erforsche danach „Was Pflanzen brauchen“. Wiederaufbauprojekte öffnen neue
+        Regionen und Rohstoffe. Klicke links auf eine Ressource, um ihre Produktionskette zu sehen.
       </p>
       <h3>Produktion verstehen</h3>
       <p>

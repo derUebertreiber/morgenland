@@ -18,6 +18,14 @@ Beginne mit Schrott und einem Taukollektor. Ein Sammelposten übernimmt anschlie
 
 Klicke auf eine Ressource, um ihre Hersteller, Verbraucher und Produktionskette zu sehen. Die Suche mit **Cmd+K** beziehungsweise **Ctrl+K** findet auch Gebäude, Forschung und Regionen.
 
+## Einstiegshilfe
+
+Beim ersten Besuch kannst du die optionale Starthilfe wählen oder das Spiel selbst entdecken. Fünf Schritte begleiten dich von der ersten Wasserproduktion bis zum Gewächshaus. Die Hilfe erkennt bereits erledigte Schritte und lässt sich jederzeit über **Hilfe & Spielstand → Einstiegshilfe öffnen** wieder aufrufen.
+
+Bestehende Spielstände bekommen keine ungefragte Tour. Die Einstellung der Hilfe wird getrennt vom Spielfortschritt gespeichert. Starten, Beenden oder Wiederöffnen der Hilfe verändert weder Vorräte noch Gebäude.
+
+Die nächsten Schritte führen direkt zum benötigten Gebäude oder zur einzelnen Forschung. Gebäude zeigen einmalige Baukosten und laufende Ein-/Ausgaben getrennt. In der Kettenübersicht stehen die aktuellen Betriebszustände; spätere Hersteller bleiben zunächst eingeklappt.
+
 ## Lokal spielen
 
 Das Spiel verwendet HTML, CSS und JavaScript-Module. Es hat keine Laufzeitabhängigkeiten und benötigt keinen Build-Schritt.
@@ -41,15 +49,16 @@ npm run test:campaign
 
 `npm run format` formatiert die Dateien. `npm run dev` startet denselben lokalen Python-Server wie oben.
 
-| Pfad                               | Aufgabe                                         |
-| ---------------------------------- | ----------------------------------------------- |
-| `docs/content.mjs`                 | Ressourcen, Gebäude, Forschung und Projekte     |
-| `docs/engine.mjs`                  | Simulation, Aktionen und Spielstandprüfung      |
-| `docs/app.mjs`                     | Ansichten, Bedienung und lokale Speicherung     |
-| `docs/format.mjs`                  | Zahlen und Zeitangaben                          |
-| `docs/world.mjs`, `docs/icons.mjs` | Verbindungsübersicht und Symbole                |
-| `docs/style.css`                   | Gestaltung und mobile Ansichten                 |
-| `tests/`                           | Regeltests und vollständiger Kampagnendurchlauf |
+| Pfad                               | Aufgabe                                                    |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `docs/content.mjs`                 | Ressourcen, Gebäude, Forschung und Projekte                |
+| `docs/engine.mjs`                  | Simulation, Aktionen und Spielstandprüfung                 |
+| `docs/app.mjs`                     | Ansichten, Bedienung und lokale Speicherung                |
+| `docs/guidance.mjs`                | Nächste Schritte, Engpasshinweise und Tutorial-Fortschritt |
+| `docs/format.mjs`                  | Zahlen und Zeitangaben                                     |
+| `docs/world.mjs`, `docs/icons.mjs` | Verbindungsübersicht und Symbole                           |
+| `docs/style.css`                   | Gestaltung und mobile Ansichten                            |
+| `tests/`                           | Regeltests und vollständiger Kampagnendurchlauf            |
 
 Details zu Produktionsregeln und Speicherung stehen in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -61,7 +70,7 @@ GitHub Pages veröffentlicht den Ordner `docs` aus dem Branch `main`. Änderunge
 
 Der Speicher ist an Browser und Website-Adresse gebunden. Vor einem Umzug von einer anderen Adresse unter **Spielstand → Spielstand sichern** exportieren und auf der neuen Seite über **Spielstand laden** importieren. Ein Wechsel der Adresse übernimmt den alten Stand nicht automatisch.
 
-Versionen 0.2 und 0.3 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
+Versionen 0.2, 0.3 und 0.4 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
 
 ## Tests und Grenzen
 

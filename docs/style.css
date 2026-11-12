@@ -2021,6 +2021,115 @@ dialog p {
   gap: 20px;
   flex-wrap: wrap;
 }
+
+.tutorial {
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  scroll-margin-top: 130px;
+}
+.tutorial-heading,
+.tutorial-actions,
+.chain-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tutorial-heading > span,
+.chain-heading > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tutorial p {
+  margin: 10px 0 14px;
+  font-size: 13px;
+}
+.tutorial-actions {
+  justify-content: flex-start;
+  gap: 20px;
+}
+.tutorial details {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.tutorial summary {
+  cursor: pointer;
+  padding: 5px 0;
+}
+.tutorial ol {
+  padding-left: 20px;
+}
+.tutorial li {
+  padding: 12px 0;
+}
+.tutorial li p {
+  margin: 6px 0;
+}
+.production-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.build-cost {
+  text-align: right;
+}
+.build-cost > .production-label {
+  margin-bottom: 5px;
+}
+.building {
+  scroll-margin-top: 94px;
+}
+.building:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 5px;
+}
+.gather-needed {
+  margin: 24px 0;
+}
+.gather-needed p {
+  font-size: 13px;
+}
+.chain-heading {
+  justify-content: flex-start;
+}
+.chain-heading .text-button {
+  font-weight: 600;
+}
+.chain > small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.lock-reason {
+  flex-wrap: wrap;
+}
+@media (max-width: 850px) {
+  .building {
+    scroll-margin-top: 138px;
+  }
+  .build-cost {
+    text-align: left;
+  }
+}
+@media (max-width: 620px) {
+  .tutorial {
+    padding: 15px;
+  }
+  .tutorial h2 {
+    font-size: 16px;
+  }
+  .tutorial-actions {
+    gap: 10px 18px;
+  }
+  .tutorial .primary {
+    white-space: normal;
+  }
+  .build-cost {
+    min-width: 0;
+  }
+}
 .footer-links a {
   font-size: 12px;
 }
