@@ -1,3 +1,4 @@
+import { tr } from './i18n.mjs';
 import { resources, buildings, research, projects, regions } from './content.mjs';
 export { resources, buildings, research, projects, regions, groups } from './content.mjs';
 export const SAVE_KEY = 'morgenland.save.v2',
@@ -256,7 +257,7 @@ export function parseSave(raw, now = Date.now()) {
     !Number.isFinite(v.elapsed) ||
     v.elapsed < 0
   )
-    throw Error('Ungültiger Spielstand');
+    throw Error(tr('Ungültiger Spielstand'));
   const s = fresh(now);
   s.stage = v.stage;
   s.elapsed = v.elapsed;
@@ -267,23 +268,23 @@ export function parseSave(raw, now = Date.now()) {
   } else {
     s.storage = v.storage;
     if (!Number.isFinite(v.legacyCapacity) || v.legacyCapacity < 0 || v.legacyCapacity > 15000)
-      throw Error('Ungültige Lagerkapazität');
+      throw Error(tr('Ungültige Lagerkapazität'));
     s.legacyCapacity = v.legacyCapacity;
     for (const k of keys) {
       const level = v.stores?.[k] ?? 0;
-      if (!integer(level, 0, 30)) throw Error('Ungültige Lagerstufe');
+      if (!integer(level, 0, 30)) throw Error(tr('Ungültige Lagerstufe'));
       s.stores[k] = level;
     }
     s.fraction = Number.isFinite(v.fraction) ? Math.min(0.999, Math.max(0, v.fraction)) : 0;
   }
   for (const k of keys) {
     const n = v.r[k] ?? (v.version === 1 ? 0 : NaN);
-    if (!Number.isFinite(n) || n < 0) throw Error('Ungültiger Vorrat');
+    if (!Number.isFinite(n) || n < 0) throw Error(tr('Ungültiger Vorrat'));
     s.r[k] = Math.min(capacity(s, k), n);
   }
   for (const b of buildings) {
     const n = v.b[b.id] ?? 0;
-    if (!integer(n, 0, 10000)) throw Error('Ungültiges Gebäude');
+    if (!integer(n, 0, 10000)) throw Error(tr('Ungültiges Gebäude'));
     if (n) s.b[b.id] = n;
   }
   s.tech = research.filter((t) => v.tech.includes(t.id)).map((t) => t.id);

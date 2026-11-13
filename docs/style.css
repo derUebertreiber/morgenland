@@ -2150,3 +2150,23 @@ dialog p {
     font-size: 11px;
   }
 }
+
+#language-select {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 16px;
+  max-width: 116px;
+}
+@media (max-width: 620px) {
+  .header-right {
+    flex: 1 1 100%;
+    gap: 6px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin: 6px 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { localizeFields } from './i18n.mjs';
 export const groups = {
   basic: 'Grundversorgung',
   nature: 'Natur & Nahrung',
@@ -962,3 +963,15 @@ export const projects = [
     'Sieben Regionen leben wieder. Dein Versorgungsnetz kann weiterwachsen.',
   ),
 ];
+
+// Localize display fields lazily; IDs, recipes and save data never depend on language.
+localizeFields(groups, Object.keys(groups));
+for (const item of [
+  ...Object.values(resources),
+  ...buildings,
+  ...research,
+  ...projects,
+  ...regions,
+]) {
+  localizeFields(item, ['name', 'short', 'desc', 'unlocks', 'reward']);
+}

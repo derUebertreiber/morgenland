@@ -8,6 +8,7 @@ Keine Installation, keine Anmeldung. Der Spielstand wird lokal im Browser gespei
 
 ## Das Spiel
 
+- Deutsch und Englisch, jederzeit direkt im Kopfbereich umschaltbar
 - 24 Ressourcen und 46 Gebäudetypen mit mehrstufigen Produktionsketten
 - Sieben Regionen, 22 Forschungen und 14 Wiederaufbauprojekte
 - Zentrallager, einzelne Ressourcenlager und Sammelkäufe
@@ -17,6 +18,14 @@ Keine Installation, keine Anmeldung. Der Spielstand wird lokal im Browser gespei
 Beginne mit Schrott und einem Taukollektor. Ein Sammelposten übernimmt anschließend die Schrottversorgung. Forschung und Wiederaufbauprojekte öffnen weitere Produktionsmöglichkeiten.
 
 Klicke auf eine Ressource, um ihre Hersteller, Verbraucher und Produktionskette zu sehen. Die Suche mit **Cmd+K** beziehungsweise **Ctrl+K** findet auch Gebäude, Forschung und Regionen.
+
+## Sprache / Language
+
+Oben im Spiel kannst du zwischen **Deutsch** und **English** wechseln. Beim ersten Besuch wird die erste unterstützte Sprache deiner Browser-Sprachliste verwendet; ohne passenden Eintrag startet das Spiel auf Englisch. Eine manuelle Auswahl hat Vorrang und bleibt in diesem Browser gespeichert.
+
+Die Übersetzung umfasst Navigation, alle Ressourcen, Gebäude, Forschungen, Regionen, Projekte, Tagebuch, Einstiegshilfe, Suche und Meldungen. Zahlen und Zeitangaben passen sich der gewählten Sprache an. Du kannst während des Spielens wechseln, ohne neu zu laden. Spielfortschritt und die Einstellung der Einstiegshilfe bleiben erhalten.
+
+**English:** Choose **English** in the selector at the top of the game. The entire game, tutorial and help are available in English. Your preference is saved in this browser, separately from your progress. You can switch languages at any time.
 
 ## Einstiegshilfe
 
@@ -49,16 +58,17 @@ npm run test:campaign
 
 `npm run format` formatiert die Dateien. `npm run dev` startet denselben lokalen Python-Server wie oben.
 
-| Pfad                               | Aufgabe                                                    |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `docs/content.mjs`                 | Ressourcen, Gebäude, Forschung und Projekte                |
-| `docs/engine.mjs`                  | Simulation, Aktionen und Spielstandprüfung                 |
-| `docs/app.mjs`                     | Ansichten, Bedienung und lokale Speicherung                |
-| `docs/guidance.mjs`                | Nächste Schritte, Engpasshinweise und Tutorial-Fortschritt |
-| `docs/format.mjs`                  | Zahlen und Zeitangaben                                     |
-| `docs/world.mjs`, `docs/icons.mjs` | Verbindungsübersicht und Symbole                           |
-| `docs/style.css`                   | Gestaltung und mobile Ansichten                            |
-| `tests/`                           | Regeltests und vollständiger Kampagnendurchlauf            |
+| Pfad                                     | Aufgabe                                                      |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `docs/content.mjs`                       | Ressourcen, Gebäude, Forschung und Projekte                  |
+| `docs/engine.mjs`                        | Simulation, Aktionen und Spielstandprüfung                   |
+| `docs/app.mjs`                           | Ansichten, Bedienung und lokale Speicherung                  |
+| `docs/guidance.mjs`                      | Nächste Schritte, Engpasshinweise und Tutorial-Fortschritt   |
+| `docs/i18n.mjs`, `docs/translations.mjs` | Sprachwahl, Übersetzungskatalog und statische Beschriftungen |
+| `docs/format.mjs`                        | Zahlen und Zeitangaben                                       |
+| `docs/world.mjs`, `docs/icons.mjs`       | Verbindungsübersicht und Symbole                             |
+| `docs/style.css`                         | Gestaltung und mobile Ansichten                              |
+| `tests/`                                 | Regeltests und vollständiger Kampagnendurchlauf              |
 
 Details zu Produktionsregeln und Speicherung stehen in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -70,7 +80,7 @@ GitHub Pages veröffentlicht den Ordner `docs` aus dem Branch `main`. Änderunge
 
 Der Speicher ist an Browser und Website-Adresse gebunden. Vor einem Umzug von einer anderen Adresse unter **Spielstand → Spielstand sichern** exportieren und auf der neuen Seite über **Spielstand laden** importieren. Ein Wechsel der Adresse übernimmt den alten Stand nicht automatisch.
 
-Versionen 0.2, 0.3 und 0.4 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
+Versionen 0.2, 0.3, 0.4 und 0.5 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
 
 ## Tests und Grenzen
 
