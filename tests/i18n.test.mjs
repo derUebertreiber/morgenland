@@ -145,7 +145,10 @@ test('Every literal message requested by the UI exists in the catalog', async ()
 });
 
 test('Static page labels and accessible descriptions are covered by the catalog', async () => {
-  const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
+  const html = (await readFile(new URL('../docs/index.html', import.meta.url), 'utf8')).replace(
+    /<script\b[^>]*>[\s\S]*?<\/script>/g,
+    '',
+  );
   const unchanged = new Set(['morgenland', 'Deutsch', 'English', '⌘ K', 'Sprache / Language']);
   const texts = [
     ...[...html.matchAll(/>([^<>]+)</g)].map((match) => match[1]),

@@ -284,3 +284,14 @@ test('Project return freight is reserved even with a full home warehouse, then n
   advance(s, 120);
   assert.equal(base.r.metal, 400);
 });
+
+test('Browser release maps every module dependency to the same version', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
+  const map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  for (const name of ['app', ...Object.keys(map).map((k) => k.slice(2, -4))]) {
+    const source = await readFile(new URL(`../docs/${name}.mjs`, import.meta.url), 'utf8');
+    for (const match of source.matchAll(/from ['"](.+?\.mjs)['"]/g))
+      assert.equal(map[match[1]], match[1] + '?v=0.6.0');
+  }
+});
