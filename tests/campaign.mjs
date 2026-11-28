@@ -1,3 +1,5 @@
+import { writeFileSync } from 'node:fs';
+import { foundBase, networkAction, settlementReady } from '../docs/expansion.mjs';
 import {
   fresh,
   resources,
@@ -115,4 +117,42 @@ assert.equal(
   s.stage,
   14,
   'All projects must be reachable through production without injected funds',
+);
+
+// Continue the actual campaign save into the expansion. No resources are injected.
+advance(s, 3600);
+if (process.env.MORGENLAND_CAMPAIGN_EXPORT) {
+  const legacy = structuredClone(s);
+  delete legacy.network;
+  legacy.savedAt = Date.now();
+  writeFileSync(process.env.MORGENLAND_CAMPAIGN_EXPORT, JSON.stringify(legacy, null, 2));
+}
+// Reserve home steel production for the new settlements through normal pause actions.
+for (const b of buildings) if (s.b[b.id] && b.input.steel) act(s, 'toggle', b.id);
+advance(s, 3600);
+assert.equal(foundBase(s, 'mine'), true);
+for (const id of ['ironmine', 'smelter'])
+  assert.equal(networkAction(s, 'build', 'mine', id, act), true);
+for (let seconds = 0; seconds < 14400 && !settlementReady(s, 'mine'); seconds += 60) advance(s, 60);
+assert.equal(
+  networkAction(s, 'settle', 'mine'),
+  true,
+  'First outpost restored with real production',
+);
+assert.equal(foundBase(s, 'river'), true, 'Second base opens after restoration');
+for (let i = 0; i < 3; i++)
+  assert.equal(networkAction(s, 'build', 'river', 'greenhouse', act), true);
+for (let seconds = 0; seconds < 14400 && !settlementReady(s, 'river'); seconds += 60)
+  advance(s, 60);
+assert.equal(
+  networkAction(s, 'settle', 'river'),
+  true,
+  'Second outpost restored with real production',
+);
+console.log(
+  'Expansion complete:',
+  Object.keys(s.network.bases),
+  'at',
+  Math.round(s.elapsed / 60),
+  'minutes',
 );

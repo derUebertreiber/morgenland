@@ -1,5 +1,115 @@
 // German source messages are stable catalog keys. Keep numbered placeholders intact.
 export const english = {
+  'Sicherung vor dem Update herunterladen': 'Download pre-update backup',
+  'Sicherung konnte nicht gelesen werden.': 'Could not read the backup.',
+
+  'Basen: {0} / 2': 'Bases: {0} / 2',
+  'Für den Wiederaufbau zurückgebracht: {0} / {1} {2}': 'Returned for restoration: {0} / {1} {2}',
+  'Starte mit einer Eisenmine und einer Schmelzhütte. Die beiden Lieferrouten sind bereits eingerichtet.':
+    'Start with an Iron Mine and a Smelter. Both delivery routes are already set up.',
+  'Starte mit drei Gewächshäusern. Die beiden Lieferrouten sind bereits eingerichtet.':
+    'Start with three Greenhouses. Both delivery routes are already set up.',
+
+  'Rücklieferungen werden bis zum Projektziel für den Wiederaufbau reserviert. Weitere Fracht landet im Heimatlager.':
+    'Return deliveries are reserved for restoration until its target is met. Further freight goes into home storage.',
+
+  '1 bauen': 'Build 1',
+  Bergbausiedlung: 'Mining Settlement',
+  'Erz und Kupfer werden doppelt so schnell gefördert. Die Minen brauchen Nahrung aus deiner Heimat.':
+    'Ore and copper are mined twice as fast. The mines need food from your home base.',
+  Flusstal: 'River Valley',
+  'Wasser und Nahrung entstehen doppelt so schnell. Bauteile für den Ausbau kommen aus deiner Heimat.':
+    'Water and food are produced twice as fast. Parts for expansion come from your home base.',
+  'Unterwegs · noch {0} s': 'In transit · {0} s remaining',
+  'Wartet auf freien Lagerplatz': 'Waiting for storage space',
+  Pausiert: 'Paused',
+  'Zielbestand erreicht': 'Target stock reached',
+  'Wartet auf Überschuss': 'Waiting for surplus',
+  'Bereit zur Abfahrt': 'Ready to depart',
+  'Ungültiges Versorgungsnetz': 'Invalid supply network',
+  'Eine Welt wächst weiter': 'A world keeps growing',
+  'Schließe „Das Archiv der Zukunft“ ab. Danach kannst du weitere Basen gründen und Rohstoffe zwischen ihnen transportieren.':
+    'Complete “The Archive of the Future” to found additional bases and transport resources between them.',
+  'Zur Welt': 'View world',
+  'Kosten aus der Heimat. Enthält Startvorräte, zwei Taukollektoren, zwei Sammelposten, vier Solardächer und zwei Lieferrouten.':
+    'Paid by your home base. Includes starting supplies, two Dew Collectors, two Salvage Posts, four Solar Roofs and two delivery routes.',
+  'Basis gründen': 'Found base',
+  'Schließe zuerst den Wiederaufbau deines ersten Außenpostens ab.':
+    'Complete the restoration of your first outpost first.',
+  'Basis wählen': 'Choose base',
+  Aufgebaut: 'Restored',
+  'Deine Heimat versorgt neue Siedlungen. Jeder Standort hat eigene Vorräte und Betriebe; deine Forschung gilt überall.':
+    'Your home base supplies new settlements. Each site has its own stock and buildings; your research applies everywhere.',
+  'Die Ressourcenleiste zeigt weiterhin die Heimat. Außenposten laufen gleichzeitig weiter, auch offline.':
+    'The resource sidebar still shows your home base. Outposts keep running at the same time, including offline.',
+  'Wohin führt die erste Expedition?': 'Where will the first expedition go?',
+  'Wähle einen Standort. Sein Wiederaufbau öffnet die zweite Basis.':
+    'Choose a site. Restoring it unlocks the second base.',
+  'Weitere Basis': 'Another base',
+  Standorte: 'Sites',
+  'Eigenes Lager · {0} je Rohstoff': 'Local storage · {0} per resource',
+  Heimat: 'Home base',
+  'Raten zeigen die lokale Produktion. Fracht wird bei Ankunft eingelagert.':
+    'Rates show local production. Freight enters storage on arrival.',
+  'Ein neuer Ort zum Bleiben': 'A new place to call home',
+  'Die Siedlung lebt. Du kannst die zweite Basis gründen und beide weiter ausbauen.':
+    'The settlement is thriving. You can found the second base and keep expanding both.',
+  'Liefere Versorgung aus der Heimat und bringe die Erzeugnisse der neuen Basis zurück. Danach kannst du den Wiederaufbau abschließen.':
+    'Send supplies from home and bring the new base’s produce back. Then complete its restoration.',
+  'Aus der Heimat angekommen: {0} / {1} {2}': 'Received from home: {0} / {1} {2}',
+  'Zur Heimat geliefert: {0} / {1} {2}': 'Delivered to home: {0} / {1} {2}',
+  'Wiederaufbau abschließen': 'Complete restoration',
+  'Automatische Lieferungen': 'Automatic deliveries',
+  '{0} Einheiten je Fahrt · 60 s': '{0} units per trip · 60 s',
+  'Mindestvorrat bleibt am Start. Zielbestand begrenzt neue Abfahrten. Bereits beladene Transporte kommen auch bei Pause an; bei vollem Lager warten sie ohne Verlust.':
+    'The reserve stays at the source. Target stock limits new departures. Loaded vehicles arrive even when paused; they wait without losing cargo if storage is full.',
+  'Lieferroute hinzufügen': 'Add delivery route',
+  'Ein Transporter je Route. Neue Routen werden aus der Heimat bezahlt.':
+    'One vehicle per route. New routes are paid for by your home base.',
+  'Transport ausbauen': 'Upgrade transport',
+  'Mehr Laderaum für alle Routen dieser Basis.':
+    'More cargo space for all routes serving this base.',
+  'Auf {0} Einheiten erweitern': 'Expand to {0} units',
+  'Voll ausgebaut': 'Fully upgraded',
+  'Außenposten-Lager': 'Outpost storage',
+  'Ausbaukosten aus der Heimat. Kapazität für alle lokalen Vorräte verdoppeln.':
+    'Paid for by your home base. Double storage capacity for all local resources.',
+  'Betriebe vor Ort': 'Local production',
+  'Baukosten werden aus dem Lager dieser Basis bezahlt. Fehlende Baustoffe kannst du mit einer neuen Route aus der Heimat liefern.':
+    'Construction uses this base’s stock. Deliver missing materials from home with a new route.',
+  'Lager voll': 'Storage full',
+  'In Betrieb': 'Running',
+  '{0} Einheiten geladen': '{0} units loaded',
+  'Mindestvorrat {0} · Zielbestand {1} · Geliefert {2}':
+    'Reserve {0} · Target stock {1} · Delivered {2}',
+  'Route einstellen': 'Configure route',
+  'Nach der Ankunft bearbeitbar. Pausiere die Route, um weitere Abfahrten zu stoppen.':
+    'Editable after arrival. Pause the route to stop further departures.',
+  Richtung: 'Direction',
+  'Zur Basis': 'To outpost',
+  'Zur Heimat': 'To home base',
+  Rohstoff: 'Resource',
+  'Mindestvorrat am Start': 'Reserve at source',
+  Zielbestand: 'Target stock',
+  'Route speichern': 'Save route',
+  'Route einrichten': 'Create route',
+  'Gründe weitere Basen und verbinde ihre Produktion mit deiner Heimat.':
+    'Found more bases and connect their production to your home base.',
+  'Versorgungsnetz öffnen': 'Open supply network',
+  'Nächstes Kapitel': 'Next chapter',
+  '{0} Basen gegründet': '{0} bases founded',
+  'Deine Heimat ist aufgebaut. Entdecke neue Standorte und richte automatische Lieferungen ein.':
+    'Your home base is restored. Discover new sites and set up automatic deliveries.',
+  Versorgungsnetz: 'Supply network',
+  'Neue Basen gründen. Gemeinsam weiterbauen.': 'Found new bases. Build a future together.',
+  'Aktion noch nicht möglich. Prüfe Vorräte und Voraussetzungen.':
+    'Action not available yet. Check supplies and requirements.',
+  'Route gespeichert.': 'Route saved.',
+  'Route konnte nicht gespeichert werden. Prüfe Vorräte, Werte und laufende Fracht.':
+    'Route could not be saved. Check supplies, values and freight in transit.',
+  'Basen und Transporte': 'Bases and transport',
+  'Weitere Siedlungen aufbauen': 'Build more settlements',
+
   'Lokal gespeichert': 'Saved locally',
   'Speichern nicht verfügbar': 'Saving unavailable',
   'Automatisches Speichern ist nicht verfügbar. Bitte sichere deinen Spielstand als Datei.':

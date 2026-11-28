@@ -12,6 +12,8 @@ Keine Installation, keine Anmeldung. Der Spielstand wird lokal im Browser gespei
 - 24 Ressourcen und 46 Gebäudetypen mit mehrstufigen Produktionsketten
 - Sieben Regionen, 22 Forschungen und 14 Wiederaufbauprojekte
 - Zentrallager, einzelne Ressourcenlager und Sammelkäufe
+- Nach der Kampagne: Bergbausiedlung und Flusstal mit eigenen Betrieben und Lagern
+- Automatische Lieferrouten mit Mindestvorrat, Zielbestand und ausbaubarem Laderaum
 - Bis zu acht Stunden Offline-Fortschritt
 - Spielstände als Datei sichern und auf einem anderen Gerät laden
 
@@ -34,6 +36,19 @@ Beim ersten Besuch kannst du die optionale Starthilfe wählen oder das Spiel sel
 Bestehende Spielstände bekommen keine ungefragte Tour. Die Einstellung der Hilfe wird getrennt vom Spielfortschritt gespeichert. Starten, Beenden oder Wiederöffnen der Hilfe verändert weder Vorräte noch Gebäude.
 
 Die nächsten Schritte führen direkt zum benötigten Gebäude oder zur einzelnen Forschung. Gebäude zeigen einmalige Baukosten und laufende Ein-/Ausgaben getrennt. In der Kettenübersicht stehen die aktuellen Betriebszustände; spätere Hersteller bleiben zunächst eingeklappt.
+
+## Nach dem Archiv: weitere Basen
+
+Öffne nach „Das Archiv der Zukunft“ das **Versorgungsnetz**. Wähle Bergbausiedlung oder Flusstal
+und bezahle die Gründung aus deiner Heimat. Ein Startpaket und zwei automatische Routen sind enthalten.
+Baue vor Ort eine Eisenmine und Schmelzhütte beziehungsweise drei Gewächshäuser. Gelieferte
+Versorgung und zurückgebrachtes Material erfüllen das neue Wiederaufbauprojekt; sein Abschluss
+öffnet den zweiten Standort. Die Heimat, Forschung und alle bisherigen Fortschritte bleiben erhalten.
+
+Zusätzliche Routen liefern beispielsweise Holz oder Ziegel für den Ausbau. Mindestvorräte bleiben
+am Start, der Zielbestand begrenzt Lieferungen. Volle Ziellager lassen Fahrzeuge mit ihrer Fracht
+warten. Die ersten Rücklieferungen sind für das Wiederaufbauprojekt reserviert. Energie und Wissen
+werden vor Ort erzeugt beziehungsweise über die gemeinsame Forschung genutzt.
 
 ## Lokal spielen
 
@@ -80,10 +95,10 @@ GitHub Pages veröffentlicht den Ordner `docs` aus dem Branch `main`. Änderunge
 
 Der Speicher ist an Browser und Website-Adresse gebunden. Vor einem Umzug von einer anderen Adresse unter **Spielstand → Spielstand sichern** exportieren und auf der neuen Seite über **Spielstand laden** importieren. Ein Wechsel der Adresse übernimmt den alten Stand nicht automatisch.
 
-Versionen 0.2, 0.3, 0.4 und 0.5 verwenden dasselbe Speicherformat. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
+Versionen 0.2 bis 0.6 verwenden dasselbe Speicherformat. Version 0.6 ergänzt alte Stände um ein zunächst leeres Versorgungsnetz und legt vor der ersten Speicherung eine lokale Sicherung an. Alte Spielstände aus Version 0.1 werden beim Laden migriert. Es gibt keine Cloud-Synchronisierung. Am zuverlässigsten läuft das Spiel in einem einzelnen Tab.
 
 ## Tests und Grenzen
 
-Die Regeltests prüfen unter anderem Produktionsengpässe, volle Lager, Pausen, Kaufkosten, Offline-Berechnung und ältere Spielstände. Der Kampagnentest durchläuft alle 14 Projekte mit regulärer Produktion. Er belegt die Erreichbarkeit des Endes; er ersetzt keinen Langzeit-Spieltest durch Menschen.
+Die Regeltests prüfen unter anderem Produktionsengpässe, volle Lager, Pausen, Kaufkosten, Offline-Berechnung und ältere Spielstände. Der Kampagnentest durchläuft alle 14 Projekte und den Wiederaufbau beider Außenposten mit regulärer Produktion. Er belegt die Erreichbarkeit des Endes; er ersetzt keinen Langzeit-Spieltest durch Menschen.
 
 Die Spielidee ist von Incremental Games wie [Space Company](https://sparticle999.github.io/SpaceCompany/) inspiriert. Morgenland verwendet eine eigene Wiederaufbauwelt, eigene Regeln und eigene Grafiken.

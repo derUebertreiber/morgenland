@@ -1,3 +1,5 @@
+import { networkView } from './expansion-view.mjs';
+import { networkOpen, foundBase, networkAction, configureRoute } from './expansion.mjs';
 import {
   tr,
   LANGUAGE_KEY,
@@ -70,6 +72,7 @@ function showSaveMessage(message) {
 }
 let state = fresh(),
   view = 'overview',
+  selectedBase = null,
   selectedResource = 'water',
   selectedBuilding = 'collector',
   selectedTechnology = null,
@@ -120,6 +123,10 @@ try {
   hadSavedGame = !!raw;
   if (raw) {
     state = parseSave(raw);
+    if (!Object.hasOwn(JSON.parse(raw), 'network')) {
+      const backupKey = 'morgenland.backup.before-expansion';
+      if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+    }
     const seconds = (Date.now() - state.savedAt) / 1000;
     advance(state, seconds);
     if (legacy) {
@@ -277,6 +284,14 @@ function gatherHTML() {
   </div>`;
 }
 function nextStep() {
+  if (networkOpen(state))
+    return {
+      title: tr('Eine Welt wächst weiter'),
+      text: tr('Gründe weitere Basen und verbinde ihre Produktion mit deiner Heimat.'),
+      action: 'network',
+      id: '',
+      label: tr('Versorgungsnetz öffnen'),
+    };
   return suggestNextStep(state, report);
 }
 function worldCard() {
@@ -626,6 +641,13 @@ function renderResources() {
 }
 
 function renderProject() {
+  if (networkOpen(state)) {
+    $('#goal-summary').innerHTML =
+      `<span class="goal-label">${tr('Nächstes Kapitel')}</span><strong>${tr('Eine Welt wächst weiter')}</strong><span class="goal-progress">${tr('Basen: {0} / 2', Object.keys(state.network.bases).length)}</span>${icon('chevron')}`;
+    $('#active-project').innerHTML =
+      `<article class="project"><p>${tr('Deine Heimat ist aufgebaut. Entdecke neue Standorte und richte automatische Lieferungen ein.')}</p><button class="primary" data-view="network">${tr('Versorgungsnetz öffnen')}</button></article>`;
+    return;
+  }
   const p = projects[state.stage],
     wait = p ? eta(state, p.cost) : null,
     needed = p && !state.tech.includes(p.requires),
@@ -651,7 +673,7 @@ function renderProject() {
     }</div><div class="project-action"><span class="eta">${p ? (wait.kind === 'ready' ? tr('Vorräte vollständig') : wait.kind === 'storage' ? tr('Lager erweitern:') + ' ' + resources[wait.resource].name : wait.kind === 'production' ? tr('Nachschub fehlt:') + ' ' + resources[wait.resource].name : tr('Noch ca.') + ' ' + formatDuration(wait.seconds) + ' ' + tr('bei aktuellem Fluss')) : ''}</span><button class="primary" data-action="restore" ${p && !needed && canPay(state, p.cost) ? '' : 'disabled'}>${p ? tr('Projekt abschließen') : tr('Abgeschlossen')}</button></div></div></article>`;
 }
 
-function render() {
+function render(forceContent = false) {
   if (isRendering) return;
   isRendering = true;
   try {
@@ -664,7 +686,7 @@ function render() {
         focus?.tagName === 'SUMMARY' ? focus.parentElement.dataset.disclosure : null,
       viewFocus = focus?.dataset.view,
       marker = focus?.dataset.action
-        ? { action: focus.dataset.action, id: focus.dataset.id }
+        ? { action: focus.dataset.action, id: focus.dataset.id, building: focus.dataset.buildingId }
         : null,
       where = focus?.closest('#tutorial')
         ? '#tutorial'
@@ -690,6 +712,7 @@ function render() {
       research: [tr('Forschung'), tr('Neue Möglichkeiten für deinen Wiederaufbau.')],
       world: [tr('Deine Welt'), tr('Sieben Regionen, die nach und nach wieder aufleben.')],
       resource: [resources[selectedResource].name, tr('Vorrat, Herstellung und Verbrauch.')],
+      network: [tr('Versorgungsnetz'), tr('Neue Basen gründen. Gemeinsam weiterbauen.')],
       journal: [tr('Tagebuch'), tr('Die Fortschritte deines Wiederaufbaus.')],
     };
     $('#page-title').textContent = titles[view][0];
@@ -717,15 +740,21 @@ function render() {
     renderTutorial();
     renderResources();
     renderProject();
-    $('#content').innerHTML = {
-      overview,
-      production: productionView,
-      building: buildingView,
-      research: researchView,
-      world: worldView,
-      resource: resourceView,
-      journal: journalView,
-    }[view]();
+    if (
+      forceContent ||
+      view !== 'network' ||
+      !document.querySelector('#content details[open] .route-form')
+    )
+      $('#content').innerHTML = {
+        overview,
+        network: () => networkView(state, selectedBase),
+        production: productionView,
+        building: buildingView,
+        research: researchView,
+        world: worldView,
+        resource: resourceView,
+        journal: journalView,
+      }[view]();
     all('details[data-disclosure]').forEach((e) => {
       e.open = disclosures.includes(e.dataset.disclosure);
     });
@@ -742,7 +771,10 @@ function render() {
     }
     if (marker && where) {
       const same = [...$(where).querySelectorAll('[data-action]')].find(
-        (e) => e.dataset.action === marker.action && e.dataset.id === marker.id,
+        (e) =>
+          e.dataset.action === marker.action &&
+          e.dataset.id === marker.id &&
+          e.dataset.buildingId === marker.building,
       );
       if (same && !same.disabled) same.focus({ preventScroll: true });
     }
@@ -757,12 +789,23 @@ function render() {
 }
 function changeView(next) {
   view = next;
-  render();
+  render(true);
 }
 function scrollContent() {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function route(action, id) {
+  if (action === 'base-section' && ['production', 'routes'].includes(id)) {
+    const heading = $('#network-' + id);
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus({ preventScroll: true });
+    return true;
+  }
+  if (action === 'network') {
+    changeView('network');
+    scrollContent();
+    return true;
+  }
   if (action === 'goal') {
     $('#goal-drawer').open = true;
     $('#goal-drawer').scrollIntoView({ block: 'start' });
@@ -867,7 +910,7 @@ $('#language-select').addEventListener('change', (event) => {
   // Old notices may contain sentences and names from the previous language.
   clearTimeout(toastTimer);
   $('#toast').classList.remove('show');
-  render();
+  render(true);
   if ($('#command-dialog').open) renderSearch();
   if (!persisted) toast(tr('Die Sprachwahl gilt nur für diese Sitzung.'));
 });
@@ -945,7 +988,53 @@ document.addEventListener('click', (e) => {
     if ($('#command-dialog').open) $('#command-dialog').close();
     return;
   }
+  if (action === 'select-base') {
+    selectedBase = id;
+    render(true);
+    return;
+  }
   syncClock();
+  if (
+    [
+      'found-base',
+      'settle-base',
+      'upgrade-transport',
+      'upgrade-depot',
+      'build-local',
+      'pause-local',
+      'pause-route',
+    ].includes(action)
+  ) {
+    let ok = false;
+    if (action === 'found-base') {
+      ok = foundBase(state, id);
+      if (ok) selectedBase = id;
+    } else if (action === 'pause-route') {
+      const r = state.network.routes.find((r) => r.id === Number(id));
+      if (r) {
+        r.enabled = !r.enabled;
+        ok = true;
+      }
+    } else
+      ok = networkAction(
+        state,
+        {
+          'settle-base': 'settle',
+          'upgrade-transport': 'transport',
+          'upgrade-depot': 'depot',
+          'build-local': 'build',
+          'pause-local': 'toggle',
+        }[action],
+        id,
+        target.dataset.buildingId,
+        act,
+      );
+    if (ok) {
+      save();
+      render(true);
+    } else toast(tr('Aktion noch nicht möglich. Prüfe Vorräte und Voraussetzungen.'));
+    return;
+  }
   const previous = state.stage;
   if (
     act(state, action, id, action === 'build' ? Number(target.dataset.count) || quantity : quantity)
@@ -965,6 +1054,28 @@ document.addEventListener('click', (e) => {
     }
   }
 });
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('.route-form');
+  if (!form) return;
+  event.preventDefault();
+  const values = new FormData(form);
+  syncClock();
+  const ok = configureRoute(state, {
+    id: form.dataset.routeForm === 'new' ? null : Number(form.dataset.routeForm),
+    base: form.dataset.base,
+    direction: values.get('direction'),
+    resource: values.get('resource'),
+    reserve: Number(values.get('reserve')),
+    target: Number(values.get('target')),
+  });
+  if (ok) {
+    document.activeElement.blur();
+    save();
+    render(true);
+    toast(tr('Route gespeichert.'));
+  } else
+    toast(tr('Route konnte nicht gespeichert werden. Prüfe Vorräte, Werte und laufende Fracht.'));
+});
 document.addEventListener('keydown', (e) => {
   const el = e.target.closest('g[data-action]');
   if (el && ['Enter', ' '].includes(e.key)) {
@@ -983,6 +1094,23 @@ $('#export').onclick = () => {
   a.download = 'morgenland-spielstand-v2.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+try {
+  $('#export-backup').hidden = !localStorage.getItem('morgenland.backup.before-expansion');
+} catch {}
+$('#export-backup').onclick = () => {
+  try {
+    const raw = localStorage.getItem('morgenland.backup.before-expansion');
+    if (!raw) return;
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'morgenland-vor-aussenposten.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    toast(tr('Sicherung konnte nicht gelesen werden.'));
+  }
 };
 $('#import').onchange = async (e) => {
   const file = e.target.files[0];
@@ -1058,6 +1186,14 @@ window.addEventListener('storage', (e) => {
   }
 });
 const searchCatalog = () => [
+  {
+    id: '',
+    action: 'network',
+    name: tr('Versorgungsnetz'),
+    type: tr('Basen und Transporte'),
+    hint: () => tr('Weitere Siedlungen aufbauen'),
+    icon: 'map',
+  },
   ...Object.entries(resources).map(([id, r]) => ({
     id,
     action: 'resource',

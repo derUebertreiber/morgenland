@@ -1,3 +1,4 @@
+import { freshNetwork, parseNetwork, tickNetwork, sites, depotCapacity } from './expansion.mjs';
 import { tr } from './i18n.mjs';
 import { resources, buildings, research, projects, regions } from './content.mjs';
 export { resources, buildings, research, projects, regions, groups } from './content.mjs';
@@ -14,6 +15,7 @@ const production = buildings.map((b) => ({
 export function fresh(now = Date.now()) {
   return {
     version: 2,
+    network: freshNetwork(),
     r: Object.fromEntries(keys.map((k) => [k, 0])),
     b: {},
     tech: [],
@@ -41,6 +43,7 @@ export function visibleResources(s) {
   );
 }
 export function baseCapacity(s) {
+  if (s.site) return depotCapacity(s);
   return Math.floor(
     (150 +
       (s.stage >= 1 ? 100 : 0) +
@@ -63,12 +66,17 @@ export function storageCost(s, k) {
   return { scrap: Math.ceil(cap * 0.6), water: Math.ceil(cap * 0.35) };
 }
 export function multiplier(s, b) {
-  return research.reduce(
-    (m, t) =>
-      s.tech.includes(t.id) && t.bonus && (t.bonus.group === 'all' || t.bonus.group === b.group)
-        ? m * t.bonus.factor
-        : m,
-    1,
+  const siteBonus =
+    s.site && Object.keys(b.out).some((k) => sites[s.site].bonus.includes(k)) ? 2 : 1;
+  return (
+    siteBonus *
+    research.reduce(
+      (m, t) =>
+        s.tech.includes(t.id) && t.bonus && (t.bonus.group === 'all' || t.bonus.group === b.group)
+          ? m * t.bonus.factor
+          : m,
+      1,
+    )
   );
 }
 export function costs(s, b, count = 1) {
@@ -155,10 +163,16 @@ export function act(s, type, id, count = 1) {
   return false;
 }
 // Consumers share inputs proportionally. Outputs arrive together at tick end.
-export function tick(s, seconds = 1, inspect = false) {
+function tickLocal(s, seconds = 1, inspect = false) {
   const dt = Math.min(1, Math.max(0, seconds)),
     caps = Object.fromEntries(keys.map((k) => [k, capacity(s, k)]));
-  const active = production.filter((b) => s.b[b.id] && !s.paused.includes(b.id));
+  const active = production
+    .filter((b) => s.b[b.id] && !s.paused.includes(b.id))
+    .map((b) =>
+      s.site === 'mine' && ['ironmine', 'coppermine'].includes(b.id)
+        ? { ...b, inputs: [...b.inputs, ['food', 0.2]] }
+        : b,
+    );
   const outputDemand = {},
     inputDemand = {},
     status = {};
@@ -202,6 +216,11 @@ export function tick(s, seconds = 1, inspect = false) {
     s.r[k] = Math.max(0, Math.min(caps[k], s.r[k] + (generation[k] || 0) - (consumption[k] || 0)));
   s.elapsed += dt;
   return inspect ? { status, generation, consumption } : undefined;
+}
+export function tick(s, seconds = 1, inspect = false) {
+  const report = tickLocal(s, seconds, inspect);
+  if (!s.site) tickNetwork(s, Math.min(1, Math.max(0, seconds)), tickLocal, capacity);
+  return report;
 }
 export function advance(s, seconds, limit = OFFLINE_LIMIT) {
   if (!Number.isFinite(seconds) || seconds <= 0) return 0;
@@ -299,5 +318,6 @@ export function parseSave(raw, now = Date.now()) {
         )
         .slice(-14)
     : [];
+  s.network = parseNetwork(v.network, s.stage);
   return s;
 }

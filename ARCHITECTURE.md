@@ -88,3 +88,39 @@ Für eine dritte Sprache sind ein eigener vollständiger Katalog, ein Eintrag in
 `tests/i18n.test.mjs` prüft Sprachauflösung, Vorrang der manuellen Wahl, Platzhalter, vollständige Inhaltsübersetzung, sofortige Namenswechsel, sprachunabhängige Spielstände und Simulation, Hinweise, Tutorial und Zahlen-/Zeitformate. Die bestehenden Regel- und Migrationstests bleiben unverändert. Der Kampagnentest prüft weiter alle 14 Projekte mit regulärer Produktion.
 
 Die Browserprüfung verwendet ein getrenntes, temporäres Chrome-Profil. Sie umfasst den ersten Tutorial-Bau mit echten Schaltflächen, beide Sprachen, Neuladen der Auswahl, späte Inhalte, Hilfedialog, Suche, Filter und offene Details, Spielstandfelder sowie blockierten lokalen Speicher. Layouts werden bei 320, 390, 768, 1024 und 1440 Pixeln geprüft. Das sind Desktop-Browserprüfungen mit emulierten Ansichtsgrößen, keine Abnahme auf einem physischen Telefon oder in Safari/Firefox.
+
+## Außenposten und Lieferungen (0.6)
+
+Nach Projekt 14 öffnet sich das Versorgungsnetz. Der bisherige Zustand bleibt die Heimat;
+`network` ergänzt das Format v2 um zwei mögliche Außenposten, eigene Lager und Betriebe,
+Projektfortschritt sowie maximal acht Lieferrouten je Außenposten. Forschung wird geteilt.
+Ein Wiederaufbauprojekt schaltet die zweite Basis frei. Alte Kampagnenfelder und IDs bleiben erhalten.
+Fehlendes `network` wird als leeres Netz ergänzt; ungültige vorhandene Netzwerkdaten werden
+abgelehnt statt verworfen. Vor der ersten Übernahme eines alten Browserstands wird unter
+`morgenland.backup.before-expansion` eine unveränderte Sicherung abgelegt. Scheitert diese
+Sicherung, bleibt automatisches Speichern gesperrt. Dateiexporte enthalten das gesamte Netz.
+
+`expansion.mjs` enthält Regeln und Validierung, `expansion-view.mjs` die Oberfläche.
+Die gemeinsame Produktionsroutine simuliert auch lokale Betriebe. Bergbaustandorte verdoppeln
+Erz/Kupfer und benötigen 0,2 Nahrung pro aktiver Mine und Sekunde; das Flusstal verdoppelt
+Wasser/Nahrung. Baukosten stammen aus dem lokalen Lager. Gründung, Routen und Lager-/Transportausbau
+werden von der Heimat bezahlt. Energie und Wissen werden nicht transportiert.
+
+Jede Route besitzt einen Transporter mit 100, 250 oder 500 Einheiten Laderaum und einem
+60-Sekunden-Frachtzyklus. Abfahrt bucht den Vorrat ab und speichert die Ladung. Mindestvorräte,
+Zielbestand und bereits unterwegs befindliche Ladung begrenzen Abfahrten. Bei Ankunft wird
+nur verfügbarer Lagerplatz gefüllt; der Rest bleibt ohne Verlust im Fahrzeug. Pause verhindert
+neue Abfahrten, stoppt aber keine laufende Fahrt. Richtung/Rohstoff können nur ohne Ladung
+geändert werden. Die für das Wiederaufbauprojekt benötigten Rücklieferungen werden sichtbar
+reserviert, auch bei vollem Heimatlager; spätere Lieferungen gehen ins reguläre Lager.
+
+Alle Basen und Fahrzeuge werden im selben Sekundentakt simuliert, einschließlich des bestehenden
+Achtstundenlimits. Die Formularansicht bleibt während einer geöffneten Routeneinstellung stabil.
+Die Ressourcenleiste gehört weiterhin zur Heimat; lokale Vorräte und Produktionsraten stehen im
+Versorgungsnetz. Frachteingänge sind einzelne Lieferungen, keine dauerhafte Produktionsrate.
+
+Tests decken alte v1/v2-Spielstände, additive Migration, Fracht in laufenden Fahrten, volle Lager,
+Mindestvorräte, konkurrierende Routen, Pause, ungültige Importe, Standortwahl, Zweitbasis und
+Online-/Offline-Gleichheit ab. Der Kampagnentest spielt alle ursprünglichen Projekte und beide
+Außenposten mit regulär erzeugten Ressourcen. `MORGENLAND_CAMPAIGN_EXPORT` kann optional den
+alten Kampagnen-Endstand für eine getrennte Browserprüfung exportieren.

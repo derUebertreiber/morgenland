@@ -10,7 +10,7 @@
     />
     <title>Morgenland — Eine Welt wächst zusammen</title>
     <link rel="icon" href="favicon.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=0.6.0" />
   </head>
   <body>
     <header class="topbar">
@@ -30,6 +30,7 @@
         ><button data-view="production">Produktion <small id="building-count">0</small></button
         ><button data-view="research">Forschung <small id="research-count">0/22</small></button
         ><button data-view="world">Welt <small id="region-count">1/7</small></button
+        ><button data-view="network">Versorgungsnetz</button
         ><button data-view="journal">Tagebuch</button>
       </nav>
       <div class="header-right">
@@ -113,7 +114,7 @@
         </div>
         <div id="content"></div>
         <footer>
-          <span>Morgenland 0.5.0</span>
+          <span>Morgenland 0.6.0</span>
           <div class="footer-links">
             <a
               href="https://github.com/derUebertreiber/morgenland"
@@ -140,6 +141,9 @@
           >Spielstand laden<input id="import" type="file" accept=".json,application/json"
         /></label>
       </div>
+      <button id="export-backup" class="quiet" hidden>
+        Sicherung vor dem Update herunterladen
+      </button>
       <div id="save-message" role="status"></div>
       <h3>Einstiegshilfe</h3>
       <p>
@@ -190,6 +194,6 @@
         Ressourcen, Gebäude, Forschung und Regionen <span>↑ ↓ auswählen · Enter öffnen</span>
       </div>
     </dialog>
-    <script type="module" src="app.mjs"></script>
+    <script type="module" src="app.mjs?v=0.6.0"></script>
   </body>
 </html>

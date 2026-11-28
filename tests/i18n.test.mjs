@@ -129,7 +129,15 @@ test('Number and duration formatting follows the current language', () => {
 });
 
 test('Every literal message requested by the UI exists in the catalog', async () => {
-  for (const file of ['app', 'guidance', 'world', 'format', 'engine']) {
+  for (const file of [
+    'app',
+    'guidance',
+    'world',
+    'format',
+    'engine',
+    'expansion',
+    'expansion-view',
+  ]) {
     const source = await readFile(new URL(`../docs/${file}.mjs`, import.meta.url), 'utf8');
     for (const match of source.matchAll(/\btr\(\s*(['"])(.*?)\1/g))
       assert.ok(Object.hasOwn(english, match[2]), `${file}: ${match[2]}`);

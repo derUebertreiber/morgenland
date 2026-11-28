@@ -1,6 +1,6 @@
 {
   "name": "morgenland",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Ein ruhiges Incremental-Spiel \u00fcber den Wiederaufbau einer verlassenen Welt.",
   "type": "module",
