@@ -37,6 +37,19 @@ Bestehende Spielstände bekommen keine ungefragte Tour. Die Einstellung der Hilf
 
 Die nächsten Schritte führen direkt zum benötigten Gebäude oder zur einzelnen Forschung. Gebäude zeigen einmalige Baukosten und laufende Ein-/Ausgaben getrennt. In der Kettenübersicht stehen die aktuellen Betriebszustände; spätere Hersteller bleiben zunächst eingeklappt.
 
+## Produktion auf dem Handy
+
+Unter **Produktion → Nach Rohstoff** findest du eine kompakte, durchsuchbare Rohstoffliste.
+Wähle beispielsweise **Holz**: Holzsammler und Forststation stehen gemeinsam mit ihren
+Bauknöpfen direkt in der Detailansicht. Über **Rohstoff wechseln** gelangst du zum nächsten
+Material. Bilanz, Verbraucher und Produktionskette lassen sich bei Bedarf aufklappen;
+das passende Lager steht darunter. **Alle Gebäude** öffnet weiterhin die vollständige
+Liste mit Suche, Filtern und Kaufmenge.
+
+Version 0.6.1 vergrößert mobile Bedienflächen und rückt die Betriebe vor die ausführlichen
+Bilanzen. Die Änderung betrifft die Oberfläche; Spielstände, Vorräte, Basen und Routen
+verwenden unverändert das vorhandene Speicherformat.
+
 ## Nach dem Archiv: weitere Basen
 
 Öffne nach „Das Archiv der Zukunft“ das **Versorgungsnetz**. Wähle Bergbausiedlung oder Flusstal

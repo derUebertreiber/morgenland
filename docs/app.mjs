@@ -72,6 +72,8 @@ function showSaveMessage(message) {
 }
 let state = fresh(),
   view = 'overview',
+  productionMode = 'resources',
+  catalogSearch = '',
   selectedBase = null,
   selectedResource = 'water',
   selectedBuilding = 'collector',
@@ -336,7 +338,7 @@ function overview() {
     <section>
       <div class="section-title">
         <h2>${owned.length ? tr('Deine Produktion') : tr('Deine ersten Gebäude')}</h2>
-        <button class="text-button" data-view="production">
+        <button class="text-button" data-view="production" data-production-mode="buildings">
           ${tr('Alle Gebäude ansehen {0}', icon('arrow'))}
         </button>
       </div>
@@ -389,7 +391,75 @@ function warehouseHTML() {
   </div>`;
 }
 
+function resourceCatalog() {
+  const visible = visibleResources(state);
+  const query = catalogSearch.toLocaleLowerCase();
+  let count = 0;
+  const sections = Object.entries(groups)
+    .map(([group, name]) => {
+      const list = visible.filter((k) => {
+        const producers = buildings.filter((b) => b.out[k]);
+        return (
+          resources[k].group === group &&
+          (!query ||
+            [resources[k].name, ...producers.map((b) => b.name)]
+              .join(' ')
+              .toLocaleLowerCase()
+              .includes(query))
+        );
+      });
+      count += list.length;
+      if (!list.length) return '';
+      return `<section class="resource-category"><h2>${name}</h2><div class="resource-directory">${list
+        .map((k) => {
+          const producers = buildings.filter(
+            (b) => b.out[k] && (unlocked(state, b) || state.b[b.id]),
+          );
+          return `<button class="resource-category-row" data-action="resource" data-id="${k}">${icon(k)}<span class="category-description"><strong>${resources[k].name}</strong><small>${producers.length === 1 ? tr('1 Betrieb verfügbar') : tr('{0} Betriebe verfügbar', producers.length)}</small></span><span class="category-stock"><strong>${formatCompact(state.r[k])}</strong><small class="${report.net[k] < -0.005 ? 'negative' : ''}">${formatSigned(report.net[k])}/s</small></span>${icon('chevron')}</button>`;
+        })
+        .join('')}</div></section>`;
+    })
+    .join('');
+  return `<p class="catalog-intro">${tr('Wähle einen Rohstoff. Dort findest du seine Sammler, Werke, Verbraucher und Lager.')}</p>${count ? sections : `<div class="empty"><p>${tr('Kein passender Rohstoff. Suche zum Beispiel nach Holz oder einem Betrieb.')}</p><button class="quiet" data-action="clear-catalog">${tr('Suche zurücksetzen')}</button></div>`}`;
+}
+function renderProductionNavigation() {
+  const inProduction = ['production', 'resource', 'building'].includes(view);
+  $('#production-navigation').hidden = !inProduction;
+  const isCatalog = view === 'production' && productionMode === 'resources';
+  $('#catalog-search-label').hidden = !isCatalog;
+  $('#resource-picker-label').hidden = !['resource', 'building'].includes(view);
+  all('[data-action="production-mode"]').forEach((button) =>
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.id === (view === 'production' ? productionMode : 'resources')),
+    ),
+  );
+  if (!inProduction) return;
+  const keys = visibleResources(state);
+  const currentResource =
+    view === 'building'
+      ? Object.keys(buildings.find((b) => b.id === selectedBuilding).out)[0]
+      : selectedResource;
+  if (['resource', 'building'].includes(view) && !keys.includes(currentResource))
+    keys.push(currentResource);
+  const picker = $('#resource-picker');
+  const options = Object.entries(groups)
+    .map(([group, name]) => {
+      const list = keys.filter((k) => resources[k].group === group);
+      return list.length
+        ? `<optgroup label="${name}">${list.map((k) => `<option value="${k}">${resources[k].name}</option>`).join('')}</optgroup>`
+        : '';
+    })
+    .join('');
+  // Keep the native picker open and stable while production ticks update stock.
+  if (picker.dataset.options !== options) {
+    picker.innerHTML = options;
+    picker.dataset.options = options;
+  }
+  picker.value = currentResource;
+}
 function productionView() {
+  if (productionMode === 'resources') return resourceCatalog();
   const list = buildings.filter(
     (b) =>
       (filters.locked || unlocked(state, b)) &&
@@ -520,6 +590,29 @@ function resourceView() {
           ${icon('pin')}${pinned ? tr('Gemerkt') : tr('Merken')}
         </button>
       </div>
+      <div class="resource-quick-balance">
+        <span
+          >${tr('Erzeugung')} <strong>+${formatDecimal(report.generation[k] || 0)}/s</strong></span
+        ><span
+          >${tr('Bilanz')}
+          <strong class="${report.net[k] < -0.005 ? 'negative' : ''}"
+            >${formatSigned(report.net[k])}/s</strong
+          ></span
+        >
+      </div>
+    </section>
+    ${['water', 'scrap', 'seed', 'wood'].includes(k) && unlocked(state, r) ? `<button class="gather-button single-gather" data-action="gather" data-id="${k}">${tr('{0}{1} sammeln', icon(k), r.name)} <span>+${k === 'seed' ? 1 : 3}</span></button>` : ''}
+    <div class="section-title">
+      <h2>${tr('Herstellen')}</h2>
+      <span>${tr('{0} jetzt verfügbar', availableProducers.length)}</span>
+    </div>
+    <div class="building-list">
+      ${availableProducers.length ? availableProducers.map(renderBuilding).join('') : `<p>${tr('Die Herstellung muss noch freigeschaltet werden. Öffne die späteren Möglichkeiten für die Voraussetzung.')}</p>`}
+    </div>
+    <details class="disclosure-section resource-balance" data-disclosure="balance-${k}">
+      <summary>
+        ${tr('Bilanz und Versorgung')}<span>${tr('Verbrauch, Engpässe und Volllast')}</span>
+      </summary>
       <dl class="resource-metrics">
         <div>
           <dt>${tr('Erzeugung')}</dt>
@@ -545,15 +638,7 @@ function resourceView() {
       <p class="balance-note">
         ${tr('{0} Volllast zeigt den Bedarf, wenn alle gebauten Betriebe arbeiten.', unlocked(state, r) ? resourceMessage(state, k, report, planned) || (report.net[k] > 0 ? tr('{0} in etwa {1} voll.', tr('Bei aktuellem Nettofluss'), formatDuration((cap - state.r[k]) / report.net[k])) : report.net[k] < 0 ? tr('{0} in etwa {1} aufgebraucht.', tr('Bei aktuellem Nettofluss'), formatDuration(state.r[k] / -report.net[k])) : tr('Erzeugung und Verbrauch sind aktuell ausgeglichen.')) : lockReason(r))}
       </p>
-    </section>
-    ${['water', 'scrap', 'seed', 'wood'].includes(k) && unlocked(state, r) ? `<button class="gather-button single-gather" data-action="gather" data-id="${k}">${tr('{0}{1} sammeln', icon(k), r.name)} <span>+${k === 'seed' ? 1 : 3}</span></button>` : ''}
-    <div class="section-title">
-      <h2>${tr('Herstellen')}</h2>
-      <span>${tr('{0} jetzt verfügbar', availableProducers.length)}</span>
-    </div>
-    <div class="building-list">
-      ${availableProducers.length ? availableProducers.map(renderBuilding).join('') : `<p>${tr('Die Herstellung muss noch freigeschaltet werden. Öffne die späteren Möglichkeiten für die Voraussetzung.')}</p>`}
-    </div>
+    </details>
     ${laterProducers.length ? `<details class="disclosure-section" data-disclosure="later-${k}"><summary>${tr('Spätere Möglichkeiten')} <span>${tr('{0} noch gesperrt', laterProducers.length)}</span></summary>${laterProducers.map(renderBuilding).join('')}</details>` : ''}
     ${consumers.length ? `<details class="disclosure-section" data-disclosure="consumers-${k}"><summary>${tr('Wird hier verbraucht')} <span>${consumers.length} ${consumers.length === 1 ? tr('Gebäudetyp') : tr('Gebäudetypen')}</span></summary><div class="building-list">${consumers.map(renderBuilding).join('')}</div></details>` : ''}
     <details class="disclosure-section" data-disclosure="chain-${k}">
@@ -708,13 +793,21 @@ function render(forceContent = false) {
         buildings.find((b) => b.id === selectedBuilding).name,
         tr('Bauen und die laufende Versorgung verstehen.'),
       ],
-      production: [tr('Produktion'), tr('Gebäude bauen, Nachschub planen und Engpässe beheben.')],
+      production: [
+        tr('Produktion'),
+        tr(
+          productionMode === 'resources'
+            ? 'Rohstoff wählen. Passende Betriebe bauen.'
+            : 'Gebäude bauen, Nachschub planen und Engpässe beheben.',
+        ),
+      ],
       research: [tr('Forschung'), tr('Neue Möglichkeiten für deinen Wiederaufbau.')],
       world: [tr('Deine Welt'), tr('Sieben Regionen, die nach und nach wieder aufleben.')],
       resource: [resources[selectedResource].name, tr('Vorrat, Herstellung und Verbrauch.')],
       network: [tr('Versorgungsnetz'), tr('Neue Basen gründen. Gemeinsam weiterbauen.')],
       journal: [tr('Tagebuch'), tr('Die Fortschritte deines Wiederaufbaus.')],
     };
+    document.body.dataset.view = view;
     $('#page-title').textContent = titles[view][0];
     $('#page-subtitle').textContent = titles[view][1];
     all('.navigation [data-view]').forEach((b) =>
@@ -727,8 +820,12 @@ function render(forceContent = false) {
     $('#building-count').textContent = Object.values(state.b).reduce((a, b) => a + b, 0);
     $('#research-count').textContent = state.tech.length + '/' + research.length;
     $('#region-count').textContent = regions.filter((r, i) => regionOpen(state, i)).length + '/7';
-    $('#production-toolbar').hidden = view !== 'production';
-    $('#quantity-toolbar').hidden = !['production', 'resource', 'building'].includes(view);
+    renderProductionNavigation();
+    $('#production-toolbar').hidden = view !== 'production' || productionMode !== 'buildings';
+    $('#quantity-toolbar').hidden = !(
+      ['resource', 'building'].includes(view) ||
+      (view === 'production' && productionMode === 'buildings')
+    );
     $('#research-toolbar').hidden = view !== 'research';
     all('[data-research-filter]').forEach((b) =>
       b.classList.toggle(
@@ -736,7 +833,7 @@ function render(forceContent = false) {
         !selectedTechnology && b.dataset.researchFilter === researchFilter,
       ),
     );
-    $('#pinned').hidden = ['resource', 'building'].includes(view);
+    $('#pinned').hidden = ['production', 'resource', 'building'].includes(view);
     renderTutorial();
     renderResources();
     renderProject();
@@ -795,6 +892,19 @@ function scrollContent() {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function route(action, id) {
+  if (action === 'production-mode' && ['resources', 'buildings'].includes(id)) {
+    productionMode = id;
+    changeView('production');
+    scrollContent();
+    return true;
+  }
+  if (action === 'clear-catalog') {
+    catalogSearch = '';
+    $('#catalog-search').value = '';
+    render();
+    $('#catalog-search').focus();
+    return true;
+  }
   if (action === 'base-section' && ['production', 'routes'].includes(id)) {
     const heading = $('#network-' + id);
     heading?.scrollIntoView({ block: 'start' });
@@ -818,7 +928,6 @@ function route(action, id) {
       b.classList.toggle('selected', b.dataset.quantity === '1'),
     );
     changeView('building');
-    $('.layout').classList.remove('resources-open');
     const target = $('#content .building');
     target.scrollIntoView({ block: 'start', behavior: 'instant' });
     target.focus({ preventScroll: true });
@@ -842,7 +951,6 @@ function route(action, id) {
   if (action === 'resource') {
     selectedResource = id;
     changeView('resource');
-    $('.layout').classList.remove('resources-open');
     scrollContent();
     return true;
   }
@@ -852,6 +960,7 @@ function route(action, id) {
     return true;
   }
   if (action === 'region-build') {
+    productionMode = 'buildings';
     filters.region = String(id);
     filters.locked = true;
     filters.group = 'all';
@@ -938,10 +1047,11 @@ for (const [id, key] of [
     filters[key] = e.target.checked;
     render();
   };
-$('#mobile-resources').onclick = () => {
-  $('.layout').classList.toggle('resources-open');
-  if ($('.layout').classList.contains('resources-open'))
-    $('.resource-sidebar').scrollIntoView({ block: 'start', behavior: 'instant' });
+$('#mobile-resources').onclick = () => route('production-mode', 'resources');
+$('#resource-picker').onchange = (event) => route('resource', event.target.value);
+$('#catalog-search').oninput = (event) => {
+  catalogSearch = event.target.value.trim();
+  render();
 };
 document.addEventListener('click', (e) => {
   const target = e.target.closest('[data-action],button');
@@ -951,6 +1061,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (target.dataset.view) {
+    if (target.dataset.productionMode) productionMode = target.dataset.productionMode;
     if (target.dataset.view === 'research') selectedTechnology = null;
     changeView(target.dataset.view);
     return;

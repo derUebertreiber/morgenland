@@ -292,6 +292,6 @@ test('Browser release maps every module dependency to the same version', async (
   for (const name of ['app', ...Object.keys(map).map((k) => k.slice(2, -4))]) {
     const source = await readFile(new URL(`../docs/${name}.mjs`, import.meta.url), 'utf8');
     for (const match of source.matchAll(/from ['"](.+?\.mjs)['"]/g))
-      assert.equal(map[match[1]], match[1] + '?v=0.6.0');
+      assert.equal(map[match[1]], match[1] + '?v=0.6.1');
   }
 });

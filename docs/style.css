@@ -2376,3 +2376,346 @@ dialog p {
 #network-routes {
   scroll-margin-top: 150px;
 }
+
+/* Resource-first production: compact index, shared detail view, stable native picker. */
+.production-navigation {
+  margin: 0 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px 24px;
+}
+.production-modes {
+  display: inline-flex;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.production-modes > button {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font-weight: 600;
+}
+.production-modes > button[aria-pressed='true'] {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+.production-modes > button:hover {
+  background: var(--soft);
+}
+.resource-picker {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 200px;
+  max-width: 340px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.resource-picker select {
+  height: 44px;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 1rem;
+}
+.catalog-search {
+  flex: 1 1 250px;
+  max-width: 440px;
+}
+.catalog-search input {
+  font-size: 1rem;
+  min-height: 44px;
+}
+.catalog-intro {
+  color: var(--muted);
+  max-width: 65ch;
+}
+.resource-category {
+  margin-top: 28px;
+}
+.resource-category > h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.resource-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+}
+.resource-category-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 4px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.resource-category-row:hover {
+  background: var(--soft);
+}
+.resource-category-row > .icon:first-child {
+  color: var(--green);
+  width: 22px;
+  height: 22px;
+}
+.category-description,
+.category-stock {
+  display: grid;
+  gap: 3px;
+}
+.category-description {
+  min-width: 0;
+  flex: 1;
+}
+.category-description strong {
+  overflow-wrap: anywhere;
+  font-size: 1.07rem;
+}
+.category-description small,
+.category-stock small {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.category-stock {
+  text-align: right;
+  flex-shrink: 0;
+}
+.resource-quick-balance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.resource-quick-balance strong {
+  color: var(--green);
+  margin-left: 6px;
+}
+.resource-quick-balance .negative,
+.category-stock .negative {
+  color: var(--danger);
+}
+@media (max-width: 620px) {
+  /* Projects stay available in Overview and World; production starts with its own task. */
+  body[data-view='production'] #goal-drawer,
+  body[data-view='resource'] #goal-drawer,
+  body[data-view='building'] #goal-drawer {
+    display: none;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-heading > div {
+    min-width: 0;
+    flex: 1 1 170px;
+  }
+  .page-heading p {
+    font-size: 14px;
+  }
+  .production-navigation {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .production-modes {
+    display: flex;
+    gap: 8px;
+  }
+  .production-modes > button {
+    flex: 1;
+    min-height: 48px;
+    padding: 10px 8px;
+    font-size: 15px;
+  }
+  .resource-picker,
+  .catalog-search {
+    max-width: none;
+    width: 100%;
+  }
+  .resource-picker select,
+  .catalog-search input,
+  .toolbar input,
+  .toolbar select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .resource-directory {
+    grid-template-columns: 1fr;
+  }
+  .resource-category-row {
+    min-height: 70px;
+    gap: 12px;
+  }
+  .catalog-intro {
+    font-size: 15px;
+  }
+  .resource-summary {
+    padding: 16px 0;
+  }
+  .resource-detail-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .resource-quick-balance {
+    gap: 8px 16px;
+    font-size: 14px;
+  }
+  .stock-total {
+    flex-wrap: wrap;
+  }
+  .stock-total > span {
+    font-size: 14px;
+  }
+  .buy-area {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .build-cost {
+    flex: 1 1 170px;
+    min-width: 0;
+  }
+  .buy-area .buy-button {
+    min-height: 48px;
+    font-size: 15px;
+    flex: 0 0 auto;
+  }
+  .building-heading h3 {
+    font-size: 17px;
+  }
+  .building-count {
+    font-size: 14px;
+  }
+  .building-status {
+    gap: 8px 14px;
+    flex-wrap: wrap;
+  }
+  .building-status > span {
+    font-size: 14px;
+  }
+  .pause,
+  .building-status summary,
+  .flow > button,
+  .cost-chip,
+  .quantity-toolbar button,
+  #mobile-resources {
+    min-height: 44px;
+  }
+  .pause,
+  .building-status details > summary,
+  .cost-chip,
+  .flow > button {
+    font-size: 14px;
+  }
+  .building-status details > summary {
+    display: flex;
+    align-items: center;
+  }
+  .quantity-toolbar {
+    flex-wrap: wrap;
+  }
+  .quantity-toolbar button {
+    min-width: 44px;
+    font-size: 15px;
+  }
+  .production-label {
+    font-size: 13px;
+  }
+  .navigation > button {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  #language-select,
+  .header-right .quiet,
+  .search-launch {
+    min-height: 44px;
+  }
+  .disclosure-section > summary {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .disclosure-section > summary > span {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 620px) {
+  body[data-view='resource'] .page-heading p,
+  body[data-view='building'] .page-heading p,
+  body[data-view='production'] #mobile-resources {
+    display: none;
+  }
+  body[data-view='resource'] .page-heading,
+  body[data-view='building'] .page-heading {
+    margin-bottom: 8px;
+  }
+  .production-navigation {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .resource-summary {
+    padding: 0 0 8px;
+  }
+  .resource-quick-balance {
+    margin-top: 10px;
+  }
+  .single-gather {
+    margin: 4px 0 8px;
+  }
+  .resource-summary ~ .section-title {
+    margin-top: 14px;
+  }
+  #language-select {
+    height: 44px;
+  }
+}
+
+.mobile-search-icon,
+.help-label-mobile {
+  display: none;
+}
+@media (max-width: 620px) {
+  .header-right {
+    flex-wrap: nowrap;
+  }
+  .search-launch > span,
+  .help-label-wide {
+    display: none;
+  }
+  .mobile-search-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+  .search-launch {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .help-label-mobile {
+    display: inline;
+  }
+  .resource-detail-head .stock-total {
+    flex: 1;
+    min-width: 0;
+  }
+  .resource-detail-head .quiet {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+}

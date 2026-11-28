@@ -1,5 +1,24 @@
 // German source messages are stable catalog keys. Keep numbered placeholders intact.
 export const english = {
+  Hilfe: 'Help',
+  'Produktion durchsuchen': 'Browse production',
+  Produktionsansicht: 'Production view',
+  'Nach Rohstoff': 'By resource',
+  'Alle Gebäude': 'All buildings',
+  'Rohstoff wechseln': 'Switch resource',
+  'Rohstoff oder Betrieb suchen …': 'Search resources or buildings …',
+  'Rohstoffe und Betriebe suchen': 'Search resources and buildings',
+  '1 Betrieb verfügbar': '1 building available',
+  '{0} Betriebe verfügbar': '{0} buildings available',
+  'Wähle einen Rohstoff. Dort findest du seine Sammler, Werke, Verbraucher und Lager.':
+    'Choose a resource to see its gatherers, factories, consumers and storage.',
+  'Kein passender Rohstoff. Suche zum Beispiel nach Holz oder einem Betrieb.':
+    'No matching resource. Try Wood or a building name.',
+  'Suche zurücksetzen': 'Clear search',
+  'Bilanz und Versorgung': 'Balance and supply',
+  'Verbrauch, Engpässe und Volllast': 'Consumption, shortages and full capacity',
+  'Rohstoff wählen. Passende Betriebe bauen.': 'Choose a resource. Build its production chain.',
+
   'Sicherung vor dem Update herunterladen': 'Download pre-update backup',
   'Sicherung konnte nicht gelesen werden.': 'Could not read the backup.',
 

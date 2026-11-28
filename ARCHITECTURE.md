@@ -124,3 +124,31 @@ Mindestvorräte, konkurrierende Routen, Pause, ungültige Importe, Standortwahl,
 Online-/Offline-Gleichheit ab. Der Kampagnentest spielt alle ursprünglichen Projekte und beide
 Außenposten mit regulär erzeugten Ressourcen. `MORGENLAND_CAMPAIGN_EXPORT` kann optional den
 alten Kampagnen-Endstand für eine getrennte Browserprüfung exportieren.
+
+## Rohstoffnavigation und mobile Produktion (0.6.1)
+
+Die Produktionsansicht startet mit einem gruppierten Verzeichnis der bereits sichtbaren
+Ressourcen. Die Suche berücksichtigt Rohstoff- und Produzentennamen. Ein Eintrag öffnet
+die vorhandene Ressourcenansicht mit allen verfügbaren Produzenten; spätere Gebäude,
+Verbraucher und ausführliche Bilanzen bleiben separat aufklappbar. Die bisherige vollständige
+Gebäudeliste bleibt über einen Ansichtswechsel erreichbar, einschließlich ihrer Filter.
+Regionale Bauempfehlungen und „Alle Gebäude ansehen“ öffnen diese Liste direkt.
+
+Ein natives, nach Ressourcengruppen gegliedertes Auswahlfeld erlaubt den direkten Wechsel.
+Seine Optionen werden nur bei geänderten Freischaltungen oder Sprache ersetzt, damit ein
+geöffnetes Auswahlmenü während Simulationsticks stabil bleibt. Suchfeld und Auswahl liegen
+außerhalb des sekündlich erneuerten Inhalts. Ansichtsmodus und Suchtext sind reiner UI-Zustand;
+Simulation, Speicherformat und gespeicherte Fortschritte ändern sich nicht.
+
+Auf schmalen Ansichten führt die Schaltfläche „Ressourcen“ direkt ins Verzeichnis. Produktions-
+und Rohstoffansichten lassen Projektbanner und gemerkte Ressourcen weg, damit Bauaktionen
+früher erreichbar sind. Projekte bleiben in Übersicht und Welt zugänglich. Wesentliche
+Bedienelemente sind mindestens 44 CSS-Pixel hoch; Eingaben verwenden mindestens 16 Pixel.
+
+Geprüft wurden 320, 390, 768 und 1440 CSS-Pixel ohne horizontalen Seitenüberlauf.
+Die Browserprüfung umfasst Holzsammler/Forststation, Kauf eines Sammlers, Erhalt nach Neuladen,
+Wechsel zu Wasser, Suche nach Betriebsnamen, leere Suchergebnisse und Zurücksetzen, die
+vollständige Gebäudeliste und den Sprachwechsel zu Englisch. Safari prüfte den Kauf und
+Neuladen bei 390 Pixeln; die weiteren Größen wurden im integrierten Browser geprüft.
+Dies ist keine Prüfung auf einem physischen Smartphone. Alle 38 automatisierten Tests
+(einschließlich älterer Spielstände und Außenposten) sowie die Formatprüfung bestanden.
