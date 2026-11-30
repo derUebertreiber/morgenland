@@ -152,3 +152,39 @@ vollständige Gebäudeliste und den Sprachwechsel zu Englisch. Safari prüfte de
 Neuladen bei 390 Pixeln; die weiteren Größen wurden im integrierten Browser geprüft.
 Dies ist keine Prüfung auf einem physischen Smartphone. Alle 38 automatisierten Tests
 (einschließlich älterer Spielstände und Außenposten) sowie die Formatprüfung bestanden.
+
+## Rohstoffkategorien in Außenposten (0.6.2)
+
+`networkView(state, selectedBase, baseProduction)` erhält zusätzlich rein flüchtigen UI-Zustand.
+Jede Basis merkt ihren Ansichtsmodus und ausgewählten Rohstoff separat während der Sitzung.
+Die Simulation, das Speicherformat v2 und die vorhandene Migrationssicherung bleiben unverändert.
+Kategorien entstehen aus den erlaubten Standortbetrieben (Erzeugnisse, Zutaten und Baukosten),
+vorhandenen Vorräten und Lieferrouten. Dadurch bleibt notwendiger Nachschub auch bei null Vorrat
+auffindbar. Ungültige Auswahlwerte fallen auf das Verzeichnis zurück.
+
+Die Detailansicht verwendet `localState`, das lokale Lagerlimit und den lokalen Produktionsbericht.
+Produzenten und Verbraucher sind strikt auf `sites[id].buildings` begrenzt; der zusätzliche
+Nahrungsverbrauch der Minen wird bei den Verbrauchern berücksichtigt. Importressourcen ohne
+Produzenten erhalten einen Lieferhinweis. Lagerausbau und Liefereinstellungen bleiben über
+Sprungschaltflächen erreichbar. Produktion steht vor der aufklappbaren Gesamtbestandsliste,
+dem Wiederaufbauprojekt und den Transporten. Der mobile Ressourcenknopf öffnet die Kategorien
+der aktiven Basis, während er in der Heimat weiterhin deren Verzeichnis öffnet.
+
+Die eigentlichen Bau- und Pauseaktionen nutzen unverändert `networkAction` und tragen weiter
+die konkrete Basis-ID und Gebäude-ID. Beim Wechsel der Kategorien wird kein Spielstand verändert.
+Während ein natives Rohstoff-Auswahlfeld fokussiert ist, bleibt es im DOM; nur der lokale
+Produktionsinhalt wird aktualisiert. Dadurch schließen Simulationsticks das Auswahlmenü nicht,
+und lokale Vorräte sowie Kaufmöglichkeiten bleiben aktuell. Geöffnete Routenformulare behalten
+den bisherigen Schutz vor einem automatischen Austausch ihrer Eingaben.
+
+Zwei zusätzliche Regressionstests prüfen Standortfilter, Aktionsziele, lokale Vorräte, beide
+Sprachen, Importrohstoffe bei null Bestand, Minenverbraucher und unveränderte Spielstanddaten.
+
+Die Browserprüfung mit getrenntem lokalem Teststand umfasst den Bau eines Holzsammlers in
+der Bergbausiedlung und einer Forststation im Flusstal, getrennte Gebäudezahlen nach Neuladen,
+den lokalen Ressourcenknopf, Kategorien und vollständige Standortlisten, Sprachwechsel,
+weiterlaufende Bestandsanzeigen bei fokussiertem Picker sowie den Erhalt offener Lieferformulare.
+320, 390, 768 und 1440 CSS-Pixel wurden ohne horizontalen Seitenüberlauf im integrierten
+Browser geprüft, einschließlich Deutsch/Englisch und 48 Pixel hoher Bauknöpfe auf dem Handy.
+Alle 40 automatisierten Tests und die Formatprüfung bestanden. Ein physisches Telefon wurde
+nicht geprüft.

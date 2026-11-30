@@ -75,6 +75,7 @@ let state = fresh(),
   productionMode = 'resources',
   catalogSearch = '',
   selectedBase = null,
+  baseProduction = {},
   selectedResource = 'water',
   selectedBuilding = 'collector',
   selectedTechnology = null,
@@ -771,7 +772,13 @@ function render(forceContent = false) {
         focus?.tagName === 'SUMMARY' ? focus.parentElement.dataset.disclosure : null,
       viewFocus = focus?.dataset.view,
       marker = focus?.dataset.action
-        ? { action: focus.dataset.action, id: focus.dataset.id, building: focus.dataset.buildingId }
+        ? {
+            action: focus.dataset.action,
+            id: focus.dataset.id,
+            building: focus.dataset.buildingId,
+            mode: focus.dataset.mode,
+            resource: focus.dataset.resource,
+          }
         : null,
       where = focus?.closest('#tutorial')
         ? '#tutorial'
@@ -833,18 +840,19 @@ function render(forceContent = false) {
         !selectedTechnology && b.dataset.researchFilter === researchFilter,
       ),
     );
-    $('#pinned').hidden = ['production', 'resource', 'building'].includes(view);
+    $('#pinned').hidden = ['production', 'resource', 'building', 'network'].includes(view);
     renderTutorial();
     renderResources();
     renderProject();
     if (
       forceContent ||
       view !== 'network' ||
-      !document.querySelector('#content details[open] .route-form')
+      (!document.querySelector('#content details[open] .route-form') &&
+        !document.querySelector('#base-resource-picker:focus'))
     )
       $('#content').innerHTML = {
         overview,
-        network: () => networkView(state, selectedBase),
+        network: () => networkView(state, selectedBase, baseProduction),
         production: productionView,
         building: buildingView,
         research: researchView,
@@ -852,6 +860,17 @@ function render(forceContent = false) {
         resource: resourceView,
         journal: journalView,
       }[view]();
+    else if (
+      document.querySelector('#base-resource-picker:focus') &&
+      !document.querySelector('#content details[open] .route-form')
+    ) {
+      // Keep the native picker mounted while live local stocks and buy buttons update.
+      const next = document.createElement('template');
+      next.innerHTML = networkView(state, selectedBase, baseProduction);
+      $('#base-production-content').innerHTML = next.content.querySelector(
+        '#base-production-content',
+      ).innerHTML;
+    }
     all('details[data-disclosure]').forEach((e) => {
       e.open = disclosures.includes(e.dataset.disclosure);
     });
@@ -871,7 +890,9 @@ function render(forceContent = false) {
         (e) =>
           e.dataset.action === marker.action &&
           e.dataset.id === marker.id &&
-          e.dataset.buildingId === marker.building,
+          e.dataset.buildingId === marker.building &&
+          e.dataset.mode === marker.mode &&
+          e.dataset.resource === marker.resource,
       );
       if (same && !same.disabled) same.focus({ preventScroll: true });
     }
@@ -905,7 +926,7 @@ function route(action, id) {
     $('#catalog-search').focus();
     return true;
   }
-  if (action === 'base-section' && ['production', 'routes'].includes(id)) {
+  if (action === 'base-section' && ['production', 'routes', 'upgrades'].includes(id)) {
     const heading = $('#network-' + id);
     heading?.scrollIntoView({ block: 'start' });
     heading?.focus({ preventScroll: true });
@@ -1047,7 +1068,14 @@ for (const [id, key] of [
     filters[key] = e.target.checked;
     render();
   };
-$('#mobile-resources').onclick = () => route('production-mode', 'resources');
+$('#mobile-resources').onclick = () => {
+  const id = state.network.bases[selectedBase] ? selectedBase : Object.keys(state.network.bases)[0];
+  if (view === 'network' && id) {
+    baseProduction[id] = { mode: 'resources', resource: null };
+    render(true);
+    route('base-section', 'production');
+  } else route('production-mode', 'resources');
+};
 $('#resource-picker').onchange = (event) => route('resource', event.target.value);
 $('#catalog-search').oninput = (event) => {
   catalogSearch = event.target.value.trim();
@@ -1097,6 +1125,20 @@ document.addEventListener('click', (e) => {
   }
   if (route(action, id)) {
     if ($('#command-dialog').open) $('#command-dialog').close();
+    return;
+  }
+  if (action === 'base-production-mode' || action === 'base-resource') {
+    if (!state.network.bases[id]) return;
+    const selection = (baseProduction[id] ||= { mode: 'resources', resource: null });
+    if (action === 'base-production-mode') {
+      selection.mode = target.dataset.mode === 'buildings' ? 'buildings' : 'resources';
+      selection.resource = null;
+    } else if (resources[target.dataset.resource]) {
+      selection.mode = 'resources';
+      selection.resource = target.dataset.resource;
+    }
+    render(true);
+    route('base-section', 'production');
     return;
   }
   if (action === 'select-base') {
@@ -1164,6 +1206,14 @@ document.addEventListener('click', (e) => {
       $('#tutorial .primary')?.focus({ preventScroll: true });
     }
   }
+});
+document.addEventListener('change', (event) => {
+  if (event.target.id !== 'base-resource-picker') return;
+  const id = event.target.dataset.base;
+  if (!state.network.bases[id] || !resources[event.target.value]) return;
+  baseProduction[id] = { mode: 'resources', resource: event.target.value };
+  render(true);
+  $('#base-resource-picker')?.focus({ preventScroll: true });
 });
 document.addEventListener('submit', (event) => {
   const form = event.target.closest('.route-form');

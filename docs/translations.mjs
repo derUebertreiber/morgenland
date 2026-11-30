@@ -1,5 +1,13 @@
 // German source messages are stable catalog keys. Keep numbered placeholders intact.
 export const english = {
+  'Baukosten aus dem Lager dieser Basis.': 'Construction uses this base’s stock.',
+  'Vor Ort nicht verfügbar': 'Not available at this site',
+  'Über das Versorgungsnetz': 'About the supply network',
+  'Alle lokalen Vorräte': 'All local stocks',
+  'Über Lieferungen verfügbar': 'Available via deliveries',
+  'Dieser Rohstoff wird hier nicht hergestellt. Liefere ihn aus der Heimat.':
+    'This resource is not produced here. Ship it from home.',
+
   Hilfe: 'Help',
   'Produktion durchsuchen': 'Browse production',
   Produktionsansicht: 'Production view',

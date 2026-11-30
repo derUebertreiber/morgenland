@@ -2374,7 +2374,7 @@ dialog p {
 }
 #network-production,
 #network-routes {
-  scroll-margin-top: 150px;
+  scroll-margin-top: 180px;
 }
 
 /* Resource-first production: compact index, shared detail view, stable native picker. */
@@ -2718,4 +2718,79 @@ dialog p {
     flex-shrink: 0;
     min-height: 44px;
   }
+}
+
+/* Outpost browsing uses local stocks and the same resource rows as the home base. */
+.base-title {
+  margin-top: 20px;
+}
+.base-production {
+  margin: 24px 0;
+}
+.base-production > p {
+  margin: 8px 0 16px;
+}
+.base-production .resource-category > h3 {
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.base-production .resource-summary > h3 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+.base-production .buy-area {
+  flex-wrap: wrap;
+}
+.base-production .build-cost {
+  flex: 1 1 180px;
+}
+#network-upgrades {
+  scroll-margin-top: 170px;
+}
+@media (max-width: 620px) {
+  body[data-view='network'] #goal-drawer {
+    display: none;
+  }
+  .base-tabs {
+    margin: 16px 0;
+  }
+  .base-tabs button {
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+  .base-section-links {
+    gap: 8px;
+  }
+  .base-section-links button,
+  .base-production .quiet {
+    min-height: 44px;
+  }
+  .base-production .buy-button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .base-production .base-flow,
+  .base-production .building-main > p {
+    font-size: 14px;
+  }
+  .base-production .stock-total {
+    max-width: none;
+  }
+  .base-production .building-heading {
+    flex-wrap: wrap;
+  }
+  .base-production .building-heading > span {
+    font-size: 14px;
+  }
+  .base-production .resource-category {
+    margin-top: 20px;
+  }
+}
+
+.base-context {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: normal;
+  margin-top: 4px;
 }

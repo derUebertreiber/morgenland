@@ -292,6 +292,60 @@ test('Browser release maps every module dependency to the same version', async (
   for (const name of ['app', ...Object.keys(map).map((k) => k.slice(2, -4))]) {
     const source = await readFile(new URL(`../docs/${name}.mjs`, import.meta.url), 'utf8');
     for (const match of source.matchAll(/from ['"](.+?\.mjs)['"]/g))
-      assert.equal(map[match[1]], match[1] + '?v=0.6.1');
+      assert.equal(map[match[1]], match[1] + '?v=0.6.2');
   }
+});
+
+test('Outpost resource categories use local producers, stock and actions without changing saves', () => {
+  const s = endgame();
+  foundBase(s, 'mine');
+  s.network.bases.mine.settled = true;
+  foundBase(s, 'river');
+  s.network.bases.mine.r.wood = 731;
+  s.network.bases.river.r.wood = 1263;
+  const before = JSON.stringify(s);
+  for (const language of ['de', 'en']) {
+    setLanguage(language);
+    for (const id of ['mine', 'river']) {
+      const html = networkView(s, id, { [id]: { mode: 'resources', resource: 'wood' } });
+      const primary = html.split('<div id="base-production-content">')[1].split('<details')[0];
+      const expected = id === 'mine' ? ['woodcamp'] : ['woodcamp', 'forester'];
+      assert.deepEqual(
+        [...primary.matchAll(/data-local-building="([^"]+)"/g)].map((m) => m[1]),
+        expected,
+      );
+      for (const key of expected)
+        assert.match(
+          primary,
+          new RegExp(`data-action="build-local" data-id="${id}"[^>]*data-building-id="${key}"`),
+        );
+      assert.ok(
+        primary.includes(id === 'mine' ? '>731<' : language === 'de' ? '>1.263<' : '>1,263<'),
+      );
+      assert.ok(!html.includes('undefined'));
+      const all = networkView(s, id, { [id]: { mode: 'buildings' } });
+      assert.deepEqual(
+        [...all.matchAll(/data-local-building="([^"]+)"/g)].map((m) => m[1]),
+        sites[id].buildings,
+      );
+    }
+  }
+  setLanguage('de');
+  assert.equal(JSON.stringify(s), before);
+});
+
+test('Outpost categories keep required imports at zero stock and explain absent local producers', () => {
+  const s = endgame();
+  foundBase(s, 'mine');
+  s.network.bases.mine.r.biomass = 0;
+  const catalog = networkView(s, 'mine');
+  assert.match(catalog, /data-action="base-resource" data-id="mine" data-resource="biomass"/);
+  const food = networkView(s, 'mine', { mine: { resource: 'food' } });
+  assert.ok(food.includes('Dieser Rohstoff wird hier nicht hergestellt.'));
+  assert.ok(food.includes('local-consumers-mine-food'));
+  assert.match(food, /data-local-building="ironmine"/);
+  assert.match(food, /data-local-building="coppermine"/);
+  const fallback = networkView(s, 'missing-base', { mine: { resource: 'invalid' } });
+  assert.ok(fallback.includes('data-action="base-resource"'));
+  assert.ok(!fallback.includes('undefined'));
 });

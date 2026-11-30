@@ -50,6 +50,14 @@ Version 0.6.1 vergrößert mobile Bedienflächen und rückt die Betriebe vor die
 Bilanzen. Die Änderung betrifft die Oberfläche; Spielstände, Vorräte, Basen und Routen
 verwenden unverändert das vorhandene Speicherformat.
 
+Ab Version 0.6.2 gilt dieselbe Auswahl auch im **Versorgungsnetz**: Basis auswählen und unter
+**Betriebe vor Ort → Nach Rohstoff** beispielsweise Holz öffnen. Im Flusstal erscheinen
+Holzsammler und Forststation, in der Bergbausiedlung der dort verfügbare Holzsammler.
+Vorrat, Produktionsrate und Baukosten stammen dabei aus der ausgewählten Basis. **Alle Gebäude**
+zeigt weiterhin sämtliche Betriebe dieses Standorts. Rohstoffe ohne lokale Herstellung
+verweisen auf Lieferungen; Verbraucher und alle lokalen Vorräte lassen sich aufklappen.
+Die Schaltfläche **Ressourcen** bleibt innerhalb der gerade geöffneten Basis.
+
 ## Nach dem Archiv: weitere Basen
 
 Öffne nach „Das Archiv der Zukunft“ das **Versorgungsnetz**. Wähle Bergbausiedlung oder Flusstal
